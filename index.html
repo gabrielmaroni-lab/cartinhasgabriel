@@ -517,6 +517,7 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
     <label class="f">Resumo para o cliente (pode editar antes de enviar)<textarea id="moTxt"></textarea></label>
     <button class="moBig alt" id="moWa" type="button">Enviar no WhatsApp do cliente</button>
     <button class="moBig" id="moCopy" type="button">Copiar resumo</button>
+    <button class="moBig gh" id="moEdit" type="button">Editar pedido (itens, desconto, entrega)</button>
     <button class="moBig gh" id="moPdfP" type="button">Baixar PDF do pedido</button>
     <button class="moBig gh" id="moPago" type="button" hidden>Cliente pagou: marcar como pago</button>
     <button class="moBig gh" id="moNew" type="button">Novo pedido</button>
@@ -789,6 +790,7 @@ function moInit(){
   $('#moTel').oninput=$('#moCpfC').oninput=moCliBusca;
   $('#moCopy').onclick=async()=>{const t=$('#moTxt');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('#moCopy').textContent='Copiado!';setTimeout(()=>$('#moCopy').textContent='Copiar resumo',1600)};
   $('#moWa').onclick=()=>window.open('https://wa.me/'+(MO.tel||'')+'?text='+encodeURIComponent($('#moTxt').value),'_blank');
+  $('#moEdit').onclick=()=>{if(MO.ped)window.open('/admin.html#editar='+encodeURIComponent(MO.ped.id),'_blank')};
   $('#moPago').onclick=()=>moStatus(MO.ped,'pago').then(o=>{if(o){MO.ped=o;moDone(o)}});
   $('#moNew').onclick=moLimpa;
   document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>admTab(b.dataset.at));
