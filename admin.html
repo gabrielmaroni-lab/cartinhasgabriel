@@ -419,8 +419,11 @@ async function start(){
   ORIG=JSON.stringify(ITEMS);ORIGC=JSON.stringify(CFG);
   $('#hTitle').textContent='Painel · '+(get(CFG,'loja.nome')||'Loja');
   if(isAdm())loadSec();
-  fillGroups();renderList();renderLay();dirty();loadPed();
+  fillGroups();renderList();renderLay();dirty();await loadPed();abrirHash();
 }
+/* abrir um pedido direto para edição: admin.html#editar=ID (vem do botão da loja) */
+async function abrirHash(){const m=location.hash.match(/editar=([^&]+)/);if(!m)return;history.replaceState(null,'',location.pathname);
+  try{const o=await api('/api/admin/pedidos?id='+encodeURIComponent(decodeURIComponent(m[1])));tab('ped');drawPed(o);$('#pdlg').showModal();if(PE_OK.includes(o.status))editPed(o);else toast('Este pedido não pode mais ser editado ('+(STL[o.status]||o.status)+').')}catch(e){toast('Pedido não encontrado')}}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await api('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:$('#lu').value||'admin',senha:$('#pw').value})});$('#pw').value='';start()}catch(err){$('#lmsg').textContent=err.message}};
 $('#out').onclick=async()=>{if(isDirty()&&!confirm('Há alterações não salvas. Sair mesmo assim?'))return;await api('/api/admin/logout',{method:'POST'}).catch(()=>{});location.reload()};
 const CFGT=['loja','lay','frete','pag','cup','usr','conta'];let LASTCFG='';
