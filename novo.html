@@ -390,6 +390,16 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
 .foot2{text-align:center;padding:0 16px 24px;font-size:12px}.foot2 a{color:var(--muted)}
 .pmk{font-size:11px;font-weight:700;color:var(--muted)}.pdesc{margin:6px 0 10px;font-size:14px;color:var(--muted);line-height:1.45}
 .aviso{background:linear-gradient(90deg,var(--blue),var(--red));color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 16px}
+
+/* desconto do pedido manual: R$ ou % ao lado do valor */
+.dsc{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;border-top:3px dashed var(--line);padding-top:10px}
+.dsl{font-weight:800;font-size:14px}
+.dseg{display:inline-flex;border:2px solid var(--frame);border-radius:999px;overflow:hidden}
+.dseg button{background:transparent;border:0;color:var(--muted);font:900 13px var(--body);padding:6px 12px;cursor:pointer;min-width:40px}
+.dseg button[aria-pressed="true"]{background:var(--frame);color:#fff}
+.dsc input{min-width:0;width:100%}
+.dsv{font-weight:800;color:var(--ok);white-space:nowrap;font-size:14px}
+.dsc+.moT{border-top:0}
 </style>
 
 <div class="v2bar"><b>Versão de teste do novo visual</b> · tudo aqui é real (estoque, carrinho e pedidos) · <a href="/">ver a versão atual</a></div><div id="aviso" class="aviso" hidden></div>
@@ -496,9 +506,9 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
         <label>Rua, número e complemento<input id="moRua"></label>
         <label>Cidade / UF<input id="moCidade" placeholder="Manaus / AM"></label></div>
       <div class="moRow"><label>Pagamento<select id="moPay"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="cartao">Cartão (gera link MP)</option><option value="link">Link de pagamento (MP)</option><option value="outro">Outro</option></select></label>
-        <label>Desconto<input id="moDesc" inputmode="decimal" placeholder="R$ ou 10%"></label></div>
-      <label>Situação<select id="moSt"><option value="aguardando">Não pago · reserva as cartas</option><option value="pago">Pago · baixa estoque</option><option value="preparacao">Pago · em preparação</option><option value="enviado">Pago · enviado</option><option value="entregue">Pago · recebido pelo cliente</option></select></label>
+        <label>Situação<select id="moSt"><option value="aguardando">Não pago · reserva as cartas</option><option value="pago">Pago · baixa estoque</option><option value="preparacao">Pago · em preparação</option><option value="enviado">Pago · enviado</option><option value="entregue">Pago · recebido pelo cliente</option></select></label></div>
       <label>Observação<input id="moObs" placeholder="Opcional, aparece no resumo"></label>
+      <div class="dsc"><span class="dsl">Desconto</span><span class="dseg" role="group" aria-label="Tipo de desconto"><button type="button" data-dm="v" aria-pressed="true" title="Desconto em reais">R$</button><button type="button" data-dm="p" aria-pressed="false" title="Desconto em porcentagem">%</button></span><input id="moDesc" inputmode="decimal" placeholder="0,00" aria-label="Valor do desconto"><span class="dsv" id="moDescV"></span></div>
       <div class="moT" id="moTot"></div>
     </div>
   </div>
@@ -774,7 +784,7 @@ function moInit(){
   $('#moEnt').innerHTML=RT.map((r,k)=>`<option value="r${k}">Retirada · ${esc(r.nome)}</option>`).join('')+'<option value="comb">Entrega combinada com o cliente</option><option value="envio">Envio (correio/transportadora)</option>';
   $('#admCli').hidden=false;$('#admCli').onclick=()=>admSet(!ADM);
   $('#moEnt').onchange=()=>{$('#moShip').hidden=$('#moEnt').value!=='envio';if($('#moEnt').value==='envio')moEndCli();moTot()};
-  ['moFrete','moDesc'].forEach(k=>$('#'+k).oninput=moTot);$('#moDesc').onchange=()=>{descCheck()};$('#moPdf').onclick=moOrcPdf;$('#moPdfP').onclick=moPedPdf;
+  ['moFrete','moDesc'].forEach(k=>$('#'+k).oninput=moTot);document.querySelectorAll('.dseg [data-dm]').forEach(b=>b.onclick=()=>{moDm(b.dataset.dm);MO.descOk=null;moTot();$('#moDesc').focus()});$('#moDesc').onchange=()=>{descCheck()};$('#moPdf').onclick=moOrcPdf;$('#moPdfP').onclick=moPedPdf;
   $('#moQ').oninput=moBusca;$('#admGo').onclick=moCriar;
   $('#moTel').oninput=$('#moCpfC').oninput=moCliBusca;
   $('#moCopy').onclick=async()=>{const t=$('#moTxt');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('#moCopy').textContent='Copiado!';setTimeout(()=>$('#moCopy').textContent='Copiar resumo',1600)};
@@ -906,7 +916,8 @@ async function pedAdd(id){
       loadPeds()}catch(e){$m('#paE').textContent=e.message;$m('#paE').hidden=false;b.disabled=false}};
   lista();$m('#paQ').focus()}
 function admTab(t){$('#drawer').dataset.t=t;document.querySelectorAll('[data-at]').forEach(b=>b.setAttribute('aria-selected',b.dataset.at===t));if(t==='rec'||t==='ven')loadPeds();if(t==='cat')drawCat()}
-function moLimpa(){['moNome','moTel','moCpfC','moServ','moFrete','moCep','moBairro','moRua','moCidade','moDesc','moObs','moQ'].forEach(k=>$('#'+k).value='');MO.cli=null;moCliShow();$('#moSt').value='aguardando';$('#moShip').hidden=true;$('#moEnt').selectedIndex=0;moView(false)}
+function moDm(m){MO.dm=m;document.querySelectorAll('.dseg [data-dm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dm===m));const i=$('#moDesc');if(i){i.placeholder=m==='p'?'ex.: 10':'0,00';i.value=i.value.replace('%','')}}
+function moLimpa(){moDm('v');['moNome','moTel','moCpfC','moServ','moFrete','moCep','moBairro','moRua','moCidade','moDesc','moObs','moQ'].forEach(k=>$('#'+k).value='');MO.cli=null;moCliShow();$('#moSt').value='aguardando';$('#moShip').hidden=true;$('#moEnt').selectedIndex=0;moView(false)}
 function moView(done){$('#admDone').hidden=!done;$('#drawer .db:not(#admDone)').hidden=done;$('#drawer .df').hidden=done;$('#dTitle').innerHTML=done?'Pedido criado':'Novo pedido<span class="admTag">equipe</span>'}
 // --- cadastro: procura pelo WhatsApp ou CPF ---
 let cliT=0,cliU='';
@@ -924,8 +935,8 @@ function moBusca(){
   box.hidden=false;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const it=byId[b.dataset.id];if(it&&!it.q){box.hidden=true;$('#moQ').value='';if(!it.res)edAbrir(it.id);return}change(b.dataset.id,1);$('#moQ').value='';box.hidden=true;$('#moQ').focus()});
 }
-function moCalc(){const ks=Object.keys(cart),sub=Math.round(ks.reduce((s,k)=>s+cart[k]*prOf(k),0)*100)/100;const dv=String($('#moDesc').value).trim();let desc=/%$/.test(dv)?Math.round(sub*moNum(dv.slice(0,-1)))/100:moNum(dv);desc=Math.min(sub,desc);const fr=$('#moEnt').value==='envio'?moNum($('#moFrete').value):0;return{sub,desc,fr,tot:Math.round((sub-desc+fr)*100)/100}}
-function moTot(){if(!ADM)return;const c=moCalc();$('#moTot').innerHTML=`<span>Subtotal</span><span>${brl(c.sub)}</span>${c.desc?`<span>Desconto</span><span>− ${brl(c.desc)}</span>`:''}${c.fr?`<span>Frete</span><span>${brl(c.fr)}</span>`:''}<span>Total</span><span class="g">${brl(c.tot)}</span>`}
+function moCalc(){const ks=Object.keys(cart),sub=Math.round(ks.reduce((s,k)=>s+cart[k]*prOf(k),0)*100)/100;const dv=String($('#moDesc').value).trim();const isP=MO.dm==='p'||/%$/.test(dv);let desc=isP?Math.round(sub*Math.min(100,moNum(dv.replace('%',''))))/100:moNum(dv);desc=Math.min(sub,desc);const fr=$('#moEnt').value==='envio'?moNum($('#moFrete').value):0;return{sub,desc,fr,tot:Math.round((sub-desc+fr)*100)/100}}
+function moTot(){if(!ADM)return;const c=moCalc();const dvv=$('#moDescV');if(dvv)dvv.textContent=c.desc?'− '+brl(c.desc):'';$('#moTot').innerHTML=`<span>Subtotal</span><span>${brl(c.sub)}</span>${c.desc?`<span>Desconto</span><span>− ${brl(c.desc)}</span>`:''}${c.fr?`<span>Frete</span><span>${brl(c.fr)}</span>`:''}<span>Total</span><span class="g">${brl(c.tot)}</span>`}
 async function moCriar(){
   const err=m=>{$('#err').textContent=m;$('#err').hidden=false};$('#err').hidden=true;
   const ks=Object.keys(cart);if(!ks.length)return err('Adicione pelo menos um produto.');
@@ -1048,11 +1059,11 @@ function descCheck(){return MO.descP||(MO.descP=descCheck0().finally(()=>{MO.des
 async function descCheck0(){
   const inp=$('#moDesc'),dv=String(inp.value).trim();if(!dv)return true;const c=moCalc();if(!c.sub)return true;
   const key=dv+'|'+c.sub;if(MO.descOk===key)return true;
-  const pct=c.desc/c.sub*100,isP=/%$/.test(dv),n=moNum(isP?dv.slice(0,-1):dv);let r='ok';
+  const pct=c.desc/c.sub*100,isP=MO.dm==='p'||/%$/.test(dv),n=moNum(dv.replace('%',''));let r='ok';
   if(!isP&&pct>=30){const ops=[];if(n>0&&n<=90)ops.push({t:`Usar ${String(n).replace('.',',')}% (− ${brl(Math.round(c.sub*n)/100)})`,v:'pct',pr:1});ops.push({t:`Manter ${brl(n)} de desconto`,v:'ok'},{t:'Corrigir',v:'no'});
-    r=await cfAsk('Desconto alto',`Você colocou <b>${brl(n)}</b> de desconto, que é <b>${Math.round(pct)}%</b> do valor das cartas (${brl(c.sub)}).<br>Queria dar <b>${String(n).replace('.',',')}%</b>? Para porcentagem, digite com o símbolo %, por exemplo <b>${String(n).replace('.',',')}%</b>.`,ops)}
+    r=await cfAsk('Desconto alto',`Você colocou <b>${brl(n)}</b> de desconto, que é <b>${Math.round(pct)}%</b> do valor das cartas (${brl(c.sub)}).<br>Queria dar <b>${String(n).replace('.',',')}%</b>? Para porcentagem, toque no botão <b>%</b> ao lado do desconto.`,ops)}
   else if(isP&&pct>=50)r=await cfAsk('Desconto alto',`Desconto de <b>${Math.round(pct)}%</b> (− ${brl(c.desc)}) sobre ${brl(c.sub)}. Confirma?`,[{t:'Confirmar desconto',v:'ok',pr:1},{t:'Corrigir',v:'no'}]);
-  if(r==='pct'){inp.value=String(n).replace('.',',')+'%';moTot();MO.descOk=String(inp.value).trim()+'|'+c.sub;return true}
+  if(r==='pct'){moDm('p');inp.value=String(n).replace('.',',');moTot();MO.descOk=String(inp.value).trim()+'|'+moCalc().sub;return true}
   if(r==='ok'){MO.descOk=key;return true}
   inp.focus();inp.select();return false}
 async function prCheck(k,n){const p=byId[k].p;if(!(p>0)||n>=p*0.5)return true;
