@@ -85,6 +85,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sf2)}
 .secf{display:flex;gap:6px}.secf input{flex:1}
 pre.code{background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:12px;white-space:pre-wrap;font-size:12.5px;max-height:320px;overflow:auto}
 @media(max-width:760px){.row{grid-template-columns:44px minmax(0,1fr)}.row img{width:44px;height:62px}.ctl{grid-column:1/-1;justify-content:space-between}.it.sl,.it.rt,.it.fx,.it.cp{grid-template-columns:1fr 1fr}.tools{grid-column:1/-1}}
+
+/* edição de pedido */
+.pe-t td{vertical-align:middle;padding:6px 4px}.pe-t img{width:34px;height:47px;object-fit:cover;border-radius:4px;display:block}
+.pe-q{display:inline-flex;align-items:center;border:1.5px solid var(--ln);border-radius:9px;overflow:hidden}.pe-q button{background:var(--sf2);border:0;padding:4px 10px;cursor:pointer;font-weight:800}.pe-q span{min-width:26px;text-align:center;font-weight:700}
+.pe-p{width:86px!important;padding:5px 7px!important}.pe-x{background:transparent;border:0;color:var(--err);font-weight:900;cursor:pointer;font-size:16px}
+.pe-new{background:rgba(47,191,113,.08)}.pe-res{border:1.5px dashed var(--ln);border-radius:10px;max-height:230px;overflow:auto;margin-top:6px}
+.pe-res div{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:13px}.pe-res img{width:30px;height:42px;object-fit:cover;border-radius:3px}
+.pe-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.pe-tot{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:10px}.pe-tot div{display:flex;justify-content:space-between;padding:2px 0}.pe-tot .big{font-weight:900;font-size:17px;border-top:1px solid var(--ln);margin-top:4px;padding-top:6px}
+.pe-chg{background:rgba(231,163,60,.1);border:1px solid #6b4f1a;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+.pe-hist{font-size:12.5px;color:var(--mu);margin:6px 0 0;padding-left:18px}.pe-hist li{margin:2px 0}
 </style></head><body>
 
 <section id="login" hidden>
@@ -132,7 +143,7 @@ pre.code{background:var(--sf2);border:1px solid var(--ln);border-radius:10px;pad
 <section data-pane="ped" hidden>
   <div class="kpis" id="kpis"></div>
   <div class="bar"><label style="flex:0 1 220px">Status<select id="pf"><option value="">Todos</option><option value="aguardando">Não pago</option><option value="pago">Pago</option><option value="preparacao">Em preparação</option><option value="enviado">Enviado</option><option value="entregue">Recebido</option><option>cancelado</option><option>recusado</option><option>devolvido</option></select></label>
-  <label>Buscar<input id="pq" placeholder="Número ou nome do cliente"></label><button class="btn s" id="pRef">Atualizar</button></div>
+  <label>Buscar<input id="pq" placeholder="Número ou nome do cliente"></label><button class="btn s" id="pRef">Atualizar</button><button class="btn s" id="pSep">Lista de separação</button></div>
   <div class="scroll"><table><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead><tbody id="ptb"></tbody></table></div>
   <p class="note">O estoque só baixa quando o pedido vira <b>pago</b> (pelo Mercado Pago, automaticamente, ou por você aqui). Se cancelar depois, as cartas voltam para o estoque.</p>
 </section>
@@ -511,7 +522,7 @@ const PGN={whatsapp:'WhatsApp',pix:'Pix QR',mp:'Mercado Pago',manual_pix:'Manual
 function renderPed(){const f=$('#pf').value,t=$('#pq').value.trim().toLowerCase();
   const L=PEDIDOS.filter(p=>(!f||p.status===f)&&(!t||(p.id+' '+p.nome+' '+(p.telefone||'')+' '+(p.cpf||'')).toLowerCase().includes(t)));
   const m=new Date().toISOString().slice(0,7),pagos=PEDIDOS.filter(p=>['pago','preparacao','enviado','entregue'].includes(p.status));
-  $('#kpis').innerHTML=`<div class="kpi"><b>${PEDIDOS.filter(p=>p.status==='aguardando').length}</b><span>aguardando pagamento</span></div><div class="kpi"><b>${PEDIDOS.filter(p=>p.status==='pago').length}</b><span>pagos para enviar/entregar</span></div><div class="kpi"><b>${brl(pagos.filter(p=>p.em.slice(0,7)===m).reduce((s,p)=>s+p.total,0))}</b><span>vendido no mês</span></div><div class="kpi"><b>${brl(pagos.reduce((s,p)=>s+p.total,0))}</b><span>vendido no total</span></div>`;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${PEDIDOS.filter(p=>p.status==='aguardando').length} · ${brl(PEDIDOS.filter(p=>p.status==='aguardando').reduce((t,p)=>t+p.total,0))}</b><span>aguardando pagamento (a receber)</span></div><div class="kpi"><b>${PEDIDOS.filter(p=>p.status==='pago').length}</b><span>pagos para enviar/entregar</span></div><div class="kpi"><b>${brl(pagos.filter(p=>p.em.slice(0,7)===m).reduce((s,p)=>s+p.total,0))}</b><span>vendido no mês</span></div><div class="kpi"><b>${brl(pagos.reduce((s,p)=>s+p.total,0))}</b><span>vendido no total</span></div>`;
   $('#ptb').innerHTML=L.map(p=>`<tr class="click" data-p="${esc(p.id)}"><td><b>${esc(p.id)}</b></td><td>${new Date(p.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(p.nome)}</td><td>${PGN[p.pagamento]||esc(p.pagamento)}</td><td>${brl(p.total)}</td><td><span class="st ${esc(p.status)}">${esc(STL[p.status]||p.status)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="note">Nenhum pedido ainda.</td></tr>'}
 $('#pf').oninput=renderPed;$('#pq').oninput=renderPed;$('#pRef').onclick=loadPed;
 $('#ptb').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)openPed(r.dataset.p)});
@@ -520,7 +531,8 @@ function drawPed(o){$('#pdT').textContent='Pedido '+o.id;const E=o.entrega||{};c
   $('#pdB').innerHTML=`<p><span class="st ${esc(o.status)}">${esc(STL[o.status]||o.status)}</span> · ${new Date(o.em).toLocaleString('pt-BR')} · ${PGN[o.pagamento]||esc(o.pagamento)}${o.alerta?` · <b class="warn">${esc(o.alerta)}</b>`:''}</p>
   <p><b>${esc(o.cliente.nome)}</b>${tel?` · <a href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">WhatsApp ${esc(o.cliente.telefone)}</a>`:''}</p>
   <table><tbody>${o.itens.map(l=>`<tr><td>${l.q}x</td><td>${esc(l.n)} ${esc(l.num)} ${esc(l.l)} ${esc(l.v)} (${esc(l.c)})</td><td>${brl(l.q*l.p)}</td></tr>`).join('')}
-  <tr><td></td><td>Subtotal</td><td>${brl(o.subtotal)}</td></tr>${o.desconto?`<tr><td></td><td>Cupom ${esc(o.cupom)}</td><td>-${brl(o.desconto)}</td></tr>`:''}${o.frete?`<tr><td></td><td>Frete ${esc(E.servico)}</td><td>${brl(o.frete)}</td></tr>`:''}<tr><td></td><td><b>Total</b></td><td><b>${brl(o.total)}</b></td></tr></tbody></table>
+  <tr><td></td><td>Subtotal</td><td>${brl(o.subtotal)}</td></tr>${o.desconto?`<tr><td></td><td>${o.cupom&&o.cupom!=='manual'?'Cupom '+esc(o.cupom):'Desconto'}</td><td>-${brl(o.desconto)}</td></tr>`:''}${o.frete?`<tr><td></td><td>Frete ${esc(E.servico)}</td><td>${brl(o.frete)}</td></tr>`:''}<tr><td></td><td><b>Total</b></td><td><b>${brl(o.total)}</b></td></tr>${o.sinal?`<tr><td></td><td>Sinal pago</td><td>-${brl(o.sinal)}</td></tr><tr><td></td><td><b>Falta receber</b></td><td><b>${brl(o.total-o.sinal)}</b></td></tr>`:''}</tbody></table>
+  <div class="tools" style="flex-wrap:wrap;margin:6px 0 10px">${PE_OK.includes(o.status)?'<button class="btn sm" id="pdE">Editar pedido</button>':''}<button class="btn s sm" id="pdD">Duplicar</button><button class="btn s sm" id="pdW">Mandar resumo no WhatsApp</button><button class="btn s sm" id="pdC">Copiar resumo</button></div>${o.avisoLink&&o.status==='aguardando'?`<p class="warn">${esc(o.avisoLink)}</p>`:''}
   <p>${E.tipo==='envio'?`<b>Envio:</b> ${esc(E.servico)} (${esc(E.prazo)} dias)<br>${esc(E.rua)}${E.comp?', '+esc(E.comp):''} – ${esc(E.bairro)} – ${esc(E.cidade)} · CEP ${esc(E.cep)} · CPF ${esc(E.cpf)}`:`<b>Retirada:</b> ${esc(E.ponto)} – ${esc(E.endereco)}`}</p>
   ${o.obs?`<p><b>Obs. do cliente:</b> ${esc(o.obs)}</p>`:''}
   <p class="note">Estoque ${o.baixado?'<b class="ok">já baixado</b>':'ainda não baixado (baixa ao marcar como pago)'}.</p>
@@ -528,11 +540,102 @@ function drawPed(o){$('#pdT').textContent='Pedido '+o.id;const E=o.entrega||{};c
   <label>Código de rastreio<input id="pdR" value="${esc(o.rastreio||'')}"></label>
   <label style="margin-top:8px">Anotação interna<textarea id="pdN" rows="2">${esc(o.nota||'')}</textarea></label>
   <div class="tools" style="margin-top:8px"><button class="btn sm" id="pdS">Salvar rastreio e anotação</button></div>
-  <p class="note">Histórico: ${(o.historico||[]).map(h=>`${new Date(h.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} ${esc(h.status)}${h.por?' ('+esc(h.por)+')':''}`).join(' → ')}</p>`;
+  <p class="note" style="margin-bottom:0"><b>Histórico</b></p><ul class="pe-hist">${(o.historico||[]).slice().reverse().map(h=>`<li>${new Date(h.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(STL[h.status]||h.status)}${h.por?' ('+esc(h.por)+')':''}${h.nota?' · '+esc(h.nota):''}</li>`).join('')}</ul>`;
+  if($('#pdE'))$('#pdE').onclick=()=>editPed(o);$('#pdD').onclick=()=>dupPed(o);$('#pdW').onclick=()=>zapPed(o);$('#pdC').onclick=()=>{navigator.clipboard.writeText(resumoPed(o)).then(()=>toast('Resumo copiado'))};
   $$('#pdB [data-ps]').forEach(b=>b.onclick=async()=>{if(b.dataset.ps==='cancelado'&&!confirm('Cancelar o pedido? Se o estoque já foi baixado, as cartas voltam.'))return;const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,status:b.dataset.ps})});drawPed(n);loadPed();reloadItems()});
   $('#pdS').onclick=async()=>{const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,rastreio:$('#pdR').value,nota:$('#pdN').value})});drawPed(n);toast('Salvo')};
 }
 $('#pdX').onclick=()=>$('#pdlg').close();
+
+/* ---------- Editar pedido ---------- */
+const PE_OK=['aguardando','pago','preparacao'];
+function resOutros(id,oid){const h=Number(CFG.reservaHoras)>0?Number(CFG.reservaHoras):24,lim=Date.now()-h*3600e3;let t=0;
+  for(const p of PEDIDOS){if(p.id===oid||p.status!=='aguardando'||Date.parse(p.em)<lim)continue;for(const l of p.itens||[])if(String(l.id)===String(id))t+=l.q}return t}
+function editPed(o){
+  const ant={};for(const l of o.itens)ant[l.id]=(ant[l.id]||0)+l.q;
+  const ativos=(CFG.retiradas||[]).filter(r=>r.ativo!==false);const E0=o.entrega||{};
+  const ED={itens:o.itens.map(l=>({...l})),desconto:o.desconto||0,frete:o.frete||0,sinal:o.sinal||0,nome:o.cliente.nome||'',tel:o.cliente.telefone||'',cpf:o.cliente.cpf||'',obs:o.obs||'',
+    ent:E0.tipo==='envio'?'envio':(ativos.findIndex(r=>r.nome===E0.ponto)>=0?'r'+ativos.findIndex(r=>r.nome===E0.ponto):'comb'),cep:E0.cep||'',rua:E0.rua||'',comp:E0.comp||'',bairro:E0.bairro||'',cidade:E0.cidade||''};
+  const item=id=>ITEMS.find(i=>String(i.id)===String(id));
+  const noPed=id=>ED.itens.filter(l=>String(l.id)===String(id)).reduce((t,l)=>t+l.q,0);
+  const max=id=>{const it=item(id);if(!it)return ant[id]||0;const r=resOutros(id,o.id);return o.baixado?(ant[id]||0)+it.q-r:it.q-r};
+  const imgOf=id=>{const it=item(id);return it?(it.img||(it.fotos||[])[0]||''):''};
+  const r2=v=>Math.round((+v||0)*100)/100;
+  let busca='';
+  function tot(){const sub=r2(ED.itens.reduce((t,l)=>t+l.q*l.p,0)),des=Math.min(sub,r2(ED.desconto)),tt=r2(sub-des+r2(ED.frete));return{sub,des,tt,falta:r2(tt-Math.min(tt,r2(ED.sinal)))}}
+  function mudancas(){const m=[];const dep={};for(const l of ED.itens)dep[l.id]=(dep[l.id]||0)+l.q;
+    for(const id of new Set([...Object.keys(ant),...Object.keys(dep)])){const a=ant[id]||0,d=dep[id]||0,n=(o.itens.find(x=>String(x.id)===String(id))||ED.itens.find(x=>String(x.id)===String(id))||{}).n;if(a!==d)m.push(d===0?'tira '+n:a===0?'+'+d+' '+n:n+' '+a+'→'+d)}
+    for(const l of ED.itens){const v=o.itens.find(x=>String(x.id)===String(l.id));if(v&&v.p!==l.p)m.push(l.n+' '+brl(v.p)+'→'+brl(l.p))}
+    const t=tot();if(t.des!==(o.desconto||0))m.push('desconto '+brl(t.des));if(r2(ED.frete)!==(o.frete||0))m.push('frete '+brl(ED.frete));if(r2(ED.sinal)!==(o.sinal||0))m.push('sinal '+brl(ED.sinal));
+    if(ED.nome!==o.cliente.nome)m.push('cliente');return m}
+  function draw(){const t=tot(),m=mudancas();
+    const q=busca.trim().toLowerCase();
+    const res=q.length<2?[]:ITEMS.filter(i=>(i.n+' '+(i.num||'')+' '+(i.l||'')+' '+(i.v||'')+' '+(i.g||'')).toLowerCase().includes(q)).slice(0,40);
+    $('#pdB').innerHTML=`<p><span class="st ${esc(o.status)}">${esc(STL[o.status])}</span> · editando · ${o.baixado?'<span class="note">estoque já baixado: as mudanças entram e saem do estoque ao salvar</span>':'<span class="note">as cartas ficam reservadas para este pedido</span>'}</p>
+    <div class="scroll"><table class="pe-t"><tbody>${ED.itens.map((l,k)=>{const nv=!ant[l.id];return `<tr class="${nv?'pe-new':''}"><td>${imgOf(l.id)?`<img src="${esc(imgOf(l.id))}" alt="">`:''}</td><td><b>${esc(l.n)}</b><br><span class="note">${esc(l.num)} ${esc(l.l)} ${esc(l.v)} · ${max(l.id)} no máx.</span></td>
+      <td><span class="pe-q"><button data-m="${k}">−</button><span>${l.q}</span><button data-p="${k}">+</button></span></td>
+      <td><input class="pe-p" data-pr="${k}" inputmode="decimal" value="${String(l.p.toFixed(2)).replace('.',',')}"></td><td style="white-space:nowrap">${brl(l.q*l.p)}</td><td><button class="pe-x" data-x="${k}" title="Tirar do pedido">✕</button></td></tr>`}).join('')}</tbody></table></div>
+    <label style="margin-top:10px">Adicionar carta ou produto<input id="peB" placeholder="Digite nome ou número (ex.: gengar 154)" value="${esc(busca)}" autocomplete="off"></label>
+    ${res.length?`<div class="pe-res">${res.map(i=>{const livre=max(i.id)-noPed(i.id);return `<div><span>${(i.img||(i.fotos||[])[0])?`<img src="${esc(i.img||(i.fotos||[])[0])}" alt="">`:''}</span><span><b>${esc(i.n)}</b> ${esc(i.num||'')} ${esc(i.l||'')} ${esc(i.v||'')}<br><span class="note">${brl(i.p)} · ${livre>0?livre+' livre(s)':'<span class="warn">sem estoque livre</span>'}</span></span><span>${livre>0?`<button class="btn sm" data-a="${esc(i.id)}">+ adicionar</button>`:''}</span></div>`}).join('')}</div>`:q.length>=2?'<p class="note">Nada encontrado.</p>':''}
+    <div class="pe-g"><label>Desconto (R$)<input id="peDs" inputmode="decimal" value="${String(ED.desconto).replace('.',',')}"></label><label>Desconto (%)<input id="peDp" inputmode="decimal" placeholder="ex.: 10"></label><label>Frete / entrega (R$)<input id="peFr" inputmode="decimal" value="${String(ED.frete).replace('.',',')}"></label><label>Sinal já pago (R$)<input id="peSi" inputmode="decimal" value="${String(ED.sinal).replace('.',',')}"></label></div>
+    <div class="pe-tot"><div><span>Subtotal (${ED.itens.reduce((t,l)=>t+l.q,0)} itens)</span><span>${brl(t.sub)}</span></div>${t.des?`<div><span>Desconto</span><span>-${brl(t.des)}</span></div>`:''}${ED.frete?`<div><span>Frete</span><span>${brl(ED.frete)}</span></div>`:''}<div class="big"><span>Total</span><span>${brl(t.tt)}</span></div>${ED.sinal?`<div><span>Sinal pago</span><span>-${brl(Math.min(t.tt,ED.sinal))}</span></div><div class="big"><span>Falta receber</span><span>${brl(t.falta)}</span></div>`:''}</div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Cliente e entrega</summary>
+     <div class="pe-g"><label>Nome<input id="peN" value="${esc(ED.nome)}"></label><label>Telefone<input id="peT" value="${esc(ED.tel)}"></label><label>CPF<input id="peC" value="${esc(ED.cpf)}"></label>
+     <label>Entrega<select id="peE">${ativos.map((r,k)=>`<option value="r${k}" ${ED.ent==='r'+k?'selected':''}>Retirada: ${esc(r.nome)}</option>`).join('')}<option value="comb" ${ED.ent==='comb'?'selected':''}>Combinado com o cliente</option><option value="envio" ${ED.ent==='envio'?'selected':''}>Envio (Correios/transportadora)</option></select></label></div>
+     ${ED.ent==='envio'?`<div class="pe-g"><label>CEP<input id="peCep" value="${esc(ED.cep)}"></label><label>Rua e número<input id="peRua" value="${esc(ED.rua)}"></label><label>Complemento<input id="peCo" value="${esc(ED.comp)}"></label><label>Bairro<input id="peBa" value="${esc(ED.bairro)}"></label><label>Cidade<input id="peCi" value="${esc(ED.cidade)}"></label></div>`:''}
+     <label style="margin-top:8px">Observação do pedido<textarea id="peO" rows="2">${esc(ED.obs)}</textarea></label></details>
+    ${m.length?`<div class="pe-chg"><b>Ainda não salvo:</b> ${esc(m.join(' · '))}</div>`:''}
+    <div class="tools" style="flex-wrap:wrap;margin-top:12px"><button class="btn" id="peS">Salvar alterações</button><button class="btn s" id="peV">Voltar sem salvar</button></div><p class="msg" id="peM"></p>`;
+    const num=v=>r2(String(v).replace(/\./g,'').replace(',','.'));
+    $$('#pdB [data-p]').forEach(b=>b.onclick=()=>{const l=ED.itens[b.dataset.p];if(noPed(l.id)+1>max(l.id)){toast('Não há mais unidades livres');return}l.q++;draw()});
+    $$('#pdB [data-m]').forEach(b=>b.onclick=()=>{const l=ED.itens[b.dataset.m];if(l.q>1)l.q--;else ED.itens.splice(b.dataset.m,1);draw()});
+    $$('#pdB [data-x]').forEach(b=>b.onclick=()=>{ED.itens.splice(b.dataset.x,1);draw()});
+    $$('#pdB [data-pr]').forEach(b=>b.onchange=()=>{ED.itens[b.dataset.pr].p=Math.max(0,num(b.value));draw()});
+    $$('#pdB [data-a]').forEach(b=>b.onclick=()=>{const it=item(b.dataset.a);const ex=ED.itens.find(l=>String(l.id)===String(it.id)&&l.p===it.p);if(ex)ex.q++;else ED.itens.push({id:it.id,n:it.n,num:it.num||'',l:it.l||'',v:it.v||'',c:it.c||'',q:1,p:+it.p||0});draw();const x=$('#peB');x.focus();x.setSelectionRange(x.value.length,x.value.length)});
+    const pb=$('#peB');pb.oninput=()=>{busca=pb.value;draw();const x=$('#peB');x.focus();x.setSelectionRange(x.value.length,x.value.length)};
+    $('#peDs').onchange=e=>{ED.desconto=Math.max(0,num(e.target.value));draw()};
+    $('#peDp').onchange=e=>{const pc=num(e.target.value);ED.desconto=r2(tot().sub*Math.min(100,Math.max(0,pc))/100);draw()};
+    $('#peFr').onchange=e=>{ED.frete=Math.max(0,num(e.target.value));draw()};
+    $('#peSi').onchange=e=>{ED.sinal=Math.max(0,num(e.target.value));draw()};
+    const keep=(id,k)=>{const el=$(id);if(el)el.oninput=()=>{ED[k]=el.value}};
+    keep('#peN','nome');keep('#peT','tel');keep('#peC','cpf');keep('#peO','obs');keep('#peCep','cep');keep('#peRua','rua');keep('#peCo','comp');keep('#peBa','bairro');keep('#peCi','cidade');
+    $('#peE').onchange=e=>{ED.ent=e.target.value;draw();$('#pdB details').open=true};
+    $('#peV').onclick=()=>{if(mudancas().length&&!confirm('Descartar as alterações deste pedido?'))return;drawPed(o)};
+    $('#peS').onclick=async()=>{const b=$('#peS');b.disabled=true;b.textContent='Salvando...';
+      const ent=ED.ent==='envio'?{tipo:'envio',cep:ED.cep,rua:ED.rua,comp:ED.comp,bairro:ED.bairro,cidade:ED.cidade}:{tipo:'retirada',ponto:ED.ent==='comb'?-1:Number(ED.ent.slice(1))};
+      try{const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,editar:{itens:ED.itens.map(l=>({id:l.id,q:l.q,p:l.p})),desconto:tot().des,frete:ED.frete,sinal:ED.sinal,cliente:{nome:ED.nome,telefone:ED.tel,cpf:ED.cpf},entrega:ent,obs:ED.obs}})});
+        toast('Pedido atualizado');drawPed(n);loadPed();reloadItems()}catch(e){$('#peM').textContent=e.message;b.disabled=false;b.textContent='Salvar alterações'}};
+  }
+  draw();
+}
+/* resumo, WhatsApp e duplicar */
+function resumoPed(o){const E=o.entrega||{};const L=[`*Pedido ${o.id}* · ${STL[o.status]||o.status}`,'',...o.itens.map(l=>`${l.q}x ${l.n} ${l.num||''} ${l.l||''}${l.v?' '+l.v:''} · ${brl(l.q*l.p)}`),'',`Subtotal: ${brl(o.subtotal)}`];
+  if(o.desconto)L.push(`Desconto: -${brl(o.desconto)}`);if(o.frete)L.push(`Frete: ${brl(o.frete)}`);L.push(`*Total: ${brl(o.total)}*`);
+  if(o.sinal)L.push(`Sinal pago: ${brl(o.sinal)}`,`*Falta: ${brl(o.total-o.sinal)}*`);
+  L.push('',E.tipo==='envio'?`Envio para ${E.cidade||''} (CEP ${E.cep||''})`:`Retirada: ${E.ponto||''}${E.endereco?' – '+E.endereco:''}`);
+  return L.join('\n').replace(/ +/g,' ')}
+function zapPed(o){const t=String(o.cliente.telefone||'').replace(/\D/g,'');const u='https://wa.me/'+(t?(t.length<=11?'55'+t:t):'')+'?text='+encodeURIComponent(resumoPed(o));window.open(u,'_blank','noopener')}
+async function dupPed(o){if(!confirm('Criar um pedido novo (não pago) com os mesmos itens e o mesmo cliente?'))return;
+  const ativos=(CFG.retiradas||[]).filter(r=>r.ativo!==false),E=o.entrega||{};
+  const ent=E.tipo==='envio'?{tipo:'envio',servico:E.servico,cep:E.cep,rua:E.rua,comp:E.comp,bairro:E.bairro,cidade:E.cidade}:{tipo:'retirada',ponto:ativos.findIndex(r=>r.nome===E.ponto)};
+  try{const n=await api('/api/admin/pedido-manual',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({itens:o.itens.map(l=>({id:l.id,q:l.q,p:l.p})),nome:o.cliente.nome,telefone:o.cliente.telefone,cpf:o.cliente.cpf,desconto:o.desconto,frete:o.frete,pagamento:'pix',status:'aguardando',entrega:ent,obs:o.obs})});
+    toast('Pedido '+n.id+' criado');await loadPed();openPed(n.id)}catch(e){alert('Não deu para duplicar: '+e.message)}}
+/* lista de separação (pedidos pagos e em preparação) */
+$('#pSep').onclick=async()=>{const b=$('#pSep'),t0=b.textContent;b.disabled=true;b.textContent='Montando...';
+  try{const ids=PEDIDOS.filter(p=>p.status==='pago'||p.status==='preparacao').map(p=>p.id);
+    if(!ids.length){alert('Nenhum pedido pago ou em preparação para separar.');return}
+    const L=[];for(const id of ids)L.push(await api('/api/admin/pedidos?id='+encodeURIComponent(id)));
+    const img=id=>{const it=ITEMS.find(i=>String(i.id)===String(id));return it?(it.img||(it.fotos||[])[0]||''):''};
+    const abs=u=>!u?'':/^(https?:|data:)/.test(u)?u:location.origin+'/'+u.replace(/^\//,'');
+    const cons={};for(const o of L)for(const l of o.itens){const k=l.id;cons[k]=cons[k]||{...l,q:0,peds:[]};cons[k].q+=l.q;cons[k].peds.push(o.id)}
+    const tot=Object.values(cons).sort((a,b)=>(a.n+a.num).localeCompare(b.n+b.num));
+    const h=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lista de separação</title><style>body{font:13px system-ui,sans-serif;margin:18px;color:#111}h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:middle}td:nth-child(1){width:24px}td:nth-child(2){width:44px}td.q{width:50px}img{width:34px;height:47px;object-fit:cover;border-radius:3px}.ck{width:16px;height:16px;border:1.5px solid #111;display:inline-block;border-radius:3px}.q{font-weight:800;font-size:15px}.pg{page-break-inside:avoid}@media print{button{display:none}}</style></head><body>
+    <button onclick="print()" style="float:right;padding:8px 14px">Imprimir</button><h1>Lista de separação</h1><div>${new Date().toLocaleString('pt-BR')} · ${L.length} pedido(s) · ${tot.reduce((t,l)=>t+l.q,0)} item(ns)</div>
+    <h2>Tudo junto (para tirar do fichário)</h2><table><tr><th></th><th></th><th>Carta</th><th>Qtd</th><th>Pedidos</th></tr>${tot.map(l=>`<tr><td><span class="ck"></span></td><td>${img(l.id)?`<img src="${esc(abs(img(l.id)))}">`:''}</td><td><b>${esc(l.n)}</b> ${esc(l.num)} ${esc(l.l)} ${esc(l.v)}</td><td class="q">${l.q}</td><td>${l.peds.map(esc).join(', ')}</td></tr>`).join('')}</table>
+    ${L.map(o=>{const E=o.entrega||{};return `<div class="pg"><h2>${esc(o.id)} · ${esc(o.cliente.nome)} · ${esc(STL[o.status])}</h2><div>${E.tipo==='envio'?`Envio: ${esc(E.servico||'')} · ${esc(E.rua||'')}${E.comp?', '+esc(E.comp):''} – ${esc(E.bairro||'')} – ${esc(E.cidade||'')} · CEP ${esc(E.cep||'')}`:`Retirada: ${esc(E.ponto||'')}`}${o.nota?' · Nota: '+esc(o.nota):''}</div><table>${o.itens.map(l=>`<tr><td><span class="ck"></span></td><td>${img(l.id)?`<img src="${esc(abs(img(l.id)))}">`:''}</td><td>${esc(l.n)} ${esc(l.num)} ${esc(l.l)} ${esc(l.v)}</td><td class="q">${l.q}x</td></tr>`).join('')}</table></div>`}).join('')}</body></html>`;
+    const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para este site.');return}w.document.write(h);w.document.close()}
+  catch(e){alert(e.message)}finally{b.disabled=false;b.textContent=t0}};
+
 /* ---------- Clientes ---------- */
 let CLIS=[],CLI=null;const dg=v=>String(v||'').replace(/\D/g,'');
 const fTel=d=>{d=dg(d);return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d};
