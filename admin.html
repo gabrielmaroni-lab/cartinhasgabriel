@@ -96,6 +96,20 @@ pre.code{background:var(--sf2);border:1px solid var(--ln);border-radius:10px;pad
 .pe-tot{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:10px}.pe-tot div{display:flex;justify-content:space-between;padding:2px 0}.pe-tot .big{font-weight:900;font-size:17px;border-top:1px solid var(--ln);margin-top:4px;padding-top:6px}
 .pe-chg{background:rgba(231,163,60,.1);border:1px solid #6b4f1a;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
 .pe-hist{font-size:12.5px;color:var(--mu);margin:6px 0 0;padding-left:18px}.pe-hist li{margin:2px 0}
+
+/* menu: principal + configurações */
+nav.tabs{align-items:center}
+.tsep{flex:1}
+nav.tabs button.tcfg{display:inline-flex;align-items:center;gap:6px;border-color:var(--ln)}
+nav.tabs.sub{border-top:1px solid var(--ln);padding:6px 0 8px}
+nav.tabs.sub button{font-size:13px;padding:5px 12px}
+.sublbl{font-size:12px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-right:6px;white-space:nowrap}
+.dsc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dseg{display:inline-flex;border:1.5px solid var(--ln);border-radius:999px;overflow:hidden;flex:none}
+.dseg button{background:transparent;border:0;color:var(--mu);font-weight:800;padding:6px 12px;cursor:pointer;min-width:42px}
+.dseg button[aria-pressed=true]{background:var(--pu);color:#fff}
+.dsc input{flex:1 1 90px;min-width:80px}
+.dsv{font-weight:800;color:var(--ok);white-space:nowrap}
 </style></head><body>
 
 <section id="login" hidden>
@@ -110,10 +124,15 @@ pre.code{background:var(--sf2);border:1px solid var(--ln);border-radius:10px;pad
 <header><div class="wrap"><b id="hTitle">Painel da loja</b><span class="who" id="who"></span>
   <a class="btn s sm" href="/">← Voltar à loja</a><button class="btn s sm" id="out">Sair</button></div>
   <div class="wrap"><nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="prod" aria-selected="true">Produtos</button>
     <button role="tab" data-tab="ped">Pedidos</button>
+    <button role="tab" data-tab="prod" aria-selected="true">Produtos</button>
     <button role="tab" data-tab="cli">Clientes</button>
     <button role="tab" data-tab="imp">Importar planilha</button>
+    <span class="tsep" aria-hidden="true"></span>
+    <button role="tab" data-grp="cfg" id="tCfg" class="tcfg"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg> Configurações</button>
+  </nav>
+  <nav class="tabs sub" role="tablist" id="subtabs" hidden aria-label="Configurações">
+    <span class="sublbl">Configurações ›</span>
     <button role="tab" data-tab="loja" data-adm>Loja e retirada</button>
     <button role="tab" data-tab="lay" data-adm>Aparência</button>
     <button role="tab" data-tab="frete" data-adm>Frete</button>
@@ -404,8 +423,10 @@ async function start(){
 }
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await api('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:$('#lu').value||'admin',senha:$('#pw').value})});$('#pw').value='';start()}catch(err){$('#lmsg').textContent=err.message}};
 $('#out').onclick=async()=>{if(isDirty()&&!confirm('Há alterações não salvas. Sair mesmo assim?'))return;await api('/api/admin/logout',{method:'POST'}).catch(()=>{});location.reload()};
-function tab(t){$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta'].includes(t);if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
-$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+const CFGT=['loja','lay','frete','pag','cup','usr','conta'];let LASTCFG='';
+function tab(t){const isC=CFGT.includes(t);if(isC)LASTCFG=t;$('#subtabs').hidden=!isC;$('#tCfg').setAttribute('aria-selected',isC);$$('#tabs button[data-tab],#subtabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta'].includes(t);if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
+$$('#tabs button[data-tab],#subtabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('#tCfg').onclick=()=>{const vis=[...$$('#subtabs button')].filter(b=>!b.hidden);tab(LASTCFG&&vis.some(b=>b.dataset.tab===LASTCFG)?LASTCFG:(vis[0]||{dataset:{tab:'conta'}}).dataset.tab)};
 
 /* ---------- Produtos ---------- */
 function groupsAll(){return [...new Set([...(CFG.grupos||[]),...ITEMS.map(i=>i.g)])].filter(Boolean)}
@@ -562,7 +583,7 @@ function editPed(o){
   const imgOf=id=>{const it=item(id);return it?(it.img||(it.fotos||[])[0]||''):''};
   const r2=v=>Math.round((+v||0)*100)/100;
   let busca='';
-  function tot(){const sub=r2(ED.itens.reduce((t,l)=>t+l.q*l.p,0)),des=Math.min(sub,r2(ED.desconto)),tt=r2(sub-des+r2(ED.frete));return{sub,des,tt,falta:r2(tt-Math.min(tt,r2(ED.sinal)))}}
+  function tot(){const sub=r2(ED.itens.reduce((t,l)=>t+l.q*l.p,0));if(ED.dm==='p')ED.desconto=r2(sub*(ED.dpct||0)/100);const des=Math.min(sub,r2(ED.desconto)),tt=r2(sub-des+r2(ED.frete));return{sub,des,tt,falta:r2(tt-Math.min(tt,r2(ED.sinal)))}}
   function mudancas(){const m=[];const dep={};for(const l of ED.itens)dep[l.id]=(dep[l.id]||0)+l.q;
     for(const id of new Set([...Object.keys(ant),...Object.keys(dep)])){const a=ant[id]||0,d=dep[id]||0,n=(o.itens.find(x=>String(x.id)===String(id))||ED.itens.find(x=>String(x.id)===String(id))||{}).n;if(a!==d)m.push(d===0?'tira '+n:a===0?'+'+d+' '+n:n+' '+a+'→'+d)}
     for(const l of ED.itens){const v=o.itens.find(x=>String(x.id)===String(l.id));if(v&&v.p!==l.p)m.push(l.n+' '+brl(v.p)+'→'+brl(l.p))}
@@ -577,7 +598,7 @@ function editPed(o){
       <td><input class="pe-p" data-pr="${k}" inputmode="decimal" value="${String(l.p.toFixed(2)).replace('.',',')}"></td><td style="white-space:nowrap">${brl(l.q*l.p)}</td><td><button class="pe-x" data-x="${k}" title="Tirar do pedido">✕</button></td></tr>`}).join('')}</tbody></table></div>
     <label style="margin-top:10px">Adicionar carta ou produto<input id="peB" placeholder="Digite nome ou número (ex.: gengar 154)" value="${esc(busca)}" autocomplete="off"></label>
     ${res.length?`<div class="pe-res">${res.map(i=>{const livre=max(i.id)-noPed(i.id);return `<div><span>${(i.img||(i.fotos||[])[0])?`<img src="${esc(i.img||(i.fotos||[])[0])}" alt="">`:''}</span><span><b>${esc(i.n)}</b> ${esc(i.num||'')} ${esc(i.l||'')} ${esc(i.v||'')}<br><span class="note">${brl(i.p)} · ${livre>0?livre+' livre(s)':'<span class="warn">sem estoque livre</span>'}</span></span><span>${livre>0?`<button class="btn sm" data-a="${esc(i.id)}">+ adicionar</button>`:''}</span></div>`}).join('')}</div>`:q.length>=2?'<p class="note">Nada encontrado.</p>':''}
-    <div class="pe-g"><label>Desconto (R$)<input id="peDs" inputmode="decimal" value="${String(ED.desconto).replace('.',',')}"></label><label>Desconto (%)<input id="peDp" inputmode="decimal" placeholder="ex.: 10"></label><label>Frete / entrega (R$)<input id="peFr" inputmode="decimal" value="${String(ED.frete).replace('.',',')}"></label><label>Sinal já pago (R$)<input id="peSi" inputmode="decimal" value="${String(ED.sinal).replace('.',',')}"></label></div>
+    <div class="pe-g"><label>Desconto<span class="dsc"><span class="dseg" role="group" aria-label="Tipo de desconto"><button type="button" data-dm="v" aria-pressed="${ED.dm!=='p'}">R$</button><button type="button" data-dm="p" aria-pressed="${ED.dm==='p'}">%</button></span><input id="peDs" inputmode="decimal" placeholder="${ED.dm==='p'?'ex.: 10':'0,00'}" value="${ED.dm==='p'?String(ED.dpct||'').replace('.',','):(ED.desconto?String(ED.desconto).replace('.',','):'')}"></span></label><label>Frete / entrega (R$)<input id="peFr" inputmode="decimal" value="${String(ED.frete).replace('.',',')}"></label><label>Sinal já pago (R$)<input id="peSi" inputmode="decimal" value="${String(ED.sinal).replace('.',',')}"></label></div>
     <div class="pe-tot"><div><span>Subtotal (${ED.itens.reduce((t,l)=>t+l.q,0)} itens)</span><span>${brl(t.sub)}</span></div>${t.des?`<div><span>Desconto</span><span>-${brl(t.des)}</span></div>`:''}${ED.frete?`<div><span>Frete</span><span>${brl(ED.frete)}</span></div>`:''}<div class="big"><span>Total</span><span>${brl(t.tt)}</span></div>${ED.sinal?`<div><span>Sinal pago</span><span>-${brl(Math.min(t.tt,ED.sinal))}</span></div><div class="big"><span>Falta receber</span><span>${brl(t.falta)}</span></div>`:''}</div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Cliente e entrega</summary>
      <div class="pe-g"><label>Nome<input id="peN" value="${esc(ED.nome)}"></label><label>Telefone<input id="peT" value="${esc(ED.tel)}"></label><label>CPF<input id="peC" value="${esc(ED.cpf)}"></label>
@@ -593,8 +614,9 @@ function editPed(o){
     $$('#pdB [data-pr]').forEach(b=>b.onchange=()=>{ED.itens[b.dataset.pr].p=Math.max(0,num(b.value));draw()});
     $$('#pdB [data-a]').forEach(b=>b.onclick=()=>{const it=item(b.dataset.a);const ex=ED.itens.find(l=>String(l.id)===String(it.id)&&l.p===it.p);if(ex)ex.q++;else ED.itens.push({id:it.id,n:it.n,num:it.num||'',l:it.l||'',v:it.v||'',c:it.c||'',q:1,p:+it.p||0});draw();const x=$('#peB');x.focus();x.setSelectionRange(x.value.length,x.value.length)});
     const pb=$('#peB');pb.oninput=()=>{busca=pb.value;draw();const x=$('#peB');x.focus();x.setSelectionRange(x.value.length,x.value.length)};
-    $('#peDs').onchange=e=>{ED.desconto=Math.max(0,num(e.target.value));draw()};
-    $('#peDp').onchange=e=>{const pc=num(e.target.value);ED.desconto=r2(tot().sub*Math.min(100,Math.max(0,pc))/100);draw()};
+    const apD=v=>{if(ED.dm==='p'){ED.dpct=Math.min(100,Math.max(0,num(v)));ED.desconto=r2(tot().sub*ED.dpct/100)}else ED.desconto=Math.max(0,num(v))};
+    $('#peDs').onchange=e=>{apD(e.target.value);draw()};
+    $$('#pdB [data-dm]').forEach(b=>b.onclick=()=>{if(ED.dm===b.dataset.dm)return;ED.dm=b.dataset.dm;if(ED.dm==='p'){const sb=tot().sub;ED.dpct=sb?Math.round(ED.desconto/sb*1000)/10:0}draw();$('#peDs').focus()});
     $('#peFr').onchange=e=>{ED.frete=Math.max(0,num(e.target.value));draw()};
     $('#peSi').onchange=e=>{ED.sinal=Math.max(0,num(e.target.value));draw()};
     const keep=(id,k)=>{const el=$(id);if(el)el.oninput=()=>{ED[k]=el.value}};
