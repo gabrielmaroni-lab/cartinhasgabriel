@@ -803,7 +803,8 @@ const CT_CSS=`.ctw{width:1394px;background:#0c0a0f radial-gradient(#1f1427 1.6px
 .ctw .ctg{display:grid;grid-template-columns:repeat(6,220px);gap:10px;padding:12px}
 .ctw .ctk{background:linear-gradient(160deg,#9b4fc4,#5d2a65);border-radius:13px;padding:6px}
 .ctw .cti{background:#17121c;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px;height:100%}
-.ctw .cti img{width:192px;height:269px;display:block;border-radius:5px;object-fit:cover}
+.ctw .cti img{width:192px;height:269px;display:block;border-radius:5px;object-fit:contain;background:#0c0a0f}
+.ctw .ctx{width:192px;height:269px;border-radius:5px;background:#241b2b;color:#b4a6c0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;padding:10px}
 .ctw .ctm{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;font-weight:700;color:#b4a6c0}
 .ctw .ctb{color:#fff;font-size:11.5px;padding:1px 6px;border-radius:5px;font-weight:800}
 .ctw .PT{background:#1f9d55}.ctw .EN{background:#2563eb}.ctw .JP{background:#d62828}.ctw .CN{background:#e8820c}.ctw .ctv{background:#7b3fb5}
@@ -821,18 +822,20 @@ const CT_CSS=`.ctw{width:1394px;background:#0c0a0f radial-gradient(#1f1427 1.6px
 const ctEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ctSrc=i=>{const u=i.img||(i.fotos&&i.fotos[0])||'';return /^https:\/\/(assets\.tcgdex\.net|repositorio\.sbrauble\.com)\//.test(u)?'/api/imgp?u='+encodeURIComponent(u):u};
 const ctTile=i=>`<div class="ctk"><div class="cti"><div style="position:relative"><img src="${ctEsc(ctSrc(i))}">${i.o?`<span class="cto">-${Math.round((1-i.p/i.o)*100)}%</span>`:''}</div><div class="ctm">${i.g==='Energias'?'Básica':ctEsc(i.num)} ${String(i.l||'').split('/').filter(Boolean).map(x=>`<span class="ctb ${ctEsc(x)}">${ctEsc(x)}</span>`).join('')}${i.v?`<span class="ctb ctv">${ctEsc(i.v)}</span>`:''}<span class="ctc ${ctEsc(i.c)}">${ctEsc(i.c)}</span></div><div class="ctn">${ctEsc(i.n)}</div><div class="ctr"><span class="ctpp">${i.o?`<span class="ctold">${brl(i.o)}</span>`:''}<span class="ctp">${brl(i.p)}</span></span>${i.q>1?`<span class="ctq">${i.q} un.</span>`:''}</div></div></div>`;
-const ctChunk=(a,n)=>{const r=[];for(let k=0;k<a.length;k+=n)r.push(a.slice(k,n+k));return r};
+/* divide em páginas equilibradas, por linhas inteiras de 6: nunca sobra uma carta sozinha numa página */
+const ctChunk=(a,n,cols=6)=>{if(a.length<=n+cols)return a.length?[a]:[];const rows=Math.ceil(a.length/cols),k=Math.ceil(a.length/n),r=[];let s=0;for(let p=0;p<k;p++){const rp=Math.ceil((rows-Math.floor(s/cols))/(k-p));const e=p===k-1?a.length:Math.min(a.length,s+rp*cols);r.push(a.slice(s,e));s=e}return r};
 function ctPages(o){
   const all=ITEMS.filter(i=>!isP(i)&&i.q>0),desc=(a,b)=>b.p-a.p,pages=[];
   const gr=(g,n)=>ctChunk(g,n).map(x=>({tp:'g',items:x}));
   if(o.comp){
     const ord=[...new Set([...GROUPS,...all.map(i=>i.g)])].filter(g=>g!=='Energias'&&all.some(i=>i.g===g));
-    const comp=[];
+    const comp=[];let buf=[];const flush=()=>{comp.push(...gr(buf,24));buf=[]};
+    /* coleções pequenas dividem a página com as seguintes (nada de folha com 1 ou 2 cartas) */
     ord.forEach(g=>{let a=all.filter(i=>i.g===g),n=24;
       if(g==='Pikachus 30 anos'){a=a.sort((x,y)=>x.n.localeCompare(y.n)||String(x.l).localeCompare(String(y.l)));n=42}
       else if(g==='Listagem'){const B=['Pokébola','Master Ball'];const A1=a.filter(i=>!B.includes(i.v)&&i.c!=='SP').sort(desc),B1=a.filter(i=>B.includes(i.v)).sort(desc),C1=a.filter(i=>i.c==='SP').sort(desc);a=[...A1,...B1,...C1];n=30}
-      else a=a.sort(desc);
-      comp.push(...gr(a,n))});
+      else{buf.push(...a.sort(desc));return}
+      flush();comp.push(...gr(a,n))});flush();
     comp.forEach((p,k)=>{p.nome='catalogo_completo_'+String(k+1).padStart(2,'0')+'de'+String(comp.length).padStart(2,'0')});pages.push(...comp)}
   if(o.ener){const LO={PT:0,EN:1,JP:2,CN:3};const eg=all.filter(i=>i.g==='Energias').sort((a,b)=>(LO[a.l]??9)-(LO[b.l]??9)||b.q-a.q);if(eg.length)pages.push({tp:'e',items:eg,nome:'catalogo_energias'})}
   if(o.acima!=null){const ac=all.filter(i=>(i.o||i.p)>=o.acima).sort((a,b)=>(b.o||b.p)-(a.o||a.p));const pp=gr(ac,42);pp.forEach((p,k)=>{p.nome='catalogo_acima_'+o.acima+(pp.length>1?'_'+(k+1)+'de'+pp.length:'')});pages.push(...pp)}
@@ -844,6 +847,24 @@ function ctHTML(p){
   return `<div class="ctg">${p.items.map(ctTile).join('')}</div>`}
 function ctDl(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 let CTR=[];
+/* conferência das páginas: imagem que não carregou, nome que não coube, carta fora da área da página */
+async function ctImgs(w){const ims=[...w.querySelectorAll('.cti img')];
+  const ok=im=>im.complete&&im.naturalWidth>0;
+  await Promise.all(ims.map(im=>im.decode?im.decode().catch(()=>{}):0));
+  for(const im of ims.filter(x=>!ok(x))){const s=im.getAttribute('src')||'';if(!s||/^data:/.test(s))continue;im.src=s+(s.includes('?')?'&':'?')+'r='+Date.now();await (im.decode?im.decode().catch(()=>{}):0)}
+  ims.filter(x=>!ok(x)).forEach(im=>{const d=document.createElement('div');d.className='ctx';d.textContent='Foto indisponível';d.dataset.falhou='1';im.replaceWith(d)})}
+function ctConf(w,p,k,CK){if(p.tp!=='g')return;const W=w.getBoundingClientRect();
+  [...w.querySelectorAll('.ctk')].forEach((t,x)=>{const i=p.items[x];if(!i)return;const nm=(i.num?i.num+' ':'')+i.n;
+    if(t.querySelector('[data-falhou]'))CK.img.push(nm);
+    const n=t.querySelector('.ctn');if(n&&n.scrollWidth>n.clientWidth+1)CK.nome.push(nm);
+    const r=t.getBoundingClientRect();if(r.right>W.right+1||r.bottom>W.top+w.scrollHeight+1)CK.cort.push(nm+' (página '+(k+1)+')')})}
+function ctRel(CK){const L=[];const t=CK.tam;
+  if(t.length)L.push('Distribuição: '+(t.length>1?t.length+' páginas de cartas, de '+Math.min(...t)+' a '+Math.max(...t)+' cartas por página.':'1 página com '+t[0]+' cartas.'));
+  if(CK.cort.length)L.push('<b style="color:var(--err)">Cortadas:</b> '+CK.cort.map(esc).join(', '));
+  if(CK.img.length)L.push('<b style="color:var(--err)">Sem foto ('+CK.img.length+'):</b> '+CK.img.map(esc).join(', ')+' · tente gerar de novo ou troque a foto no painel.');
+  if(CK.nome.length)L.push('<b>Nome encurtado:</b> '+CK.nome.map(esc).join(', '));
+  if(!CK.cort.length&&!CK.img.length)L.push('Conferido: nenhuma carta cortada e todas as fotos carregaram.');
+  return L.join('<br>')}
 function drawCat(){
   const all=ITEMS.filter(i=>!isP(i)&&i.q>0);
   $('#admCat').innerHTML=`<div class="ctP"><h3 style="margin:4px 0 2px;font-size:17px">Exportar catálogo do estoque</h3><p class="fm" style="margin:0 0 10px">${all.length} cartas · ${all.reduce((s,i)=>s+i.q,0)} unidades · imagens com foto, preço e desconto, com os valores de hoje.</p>
@@ -851,36 +872,40 @@ function drawCat(){
   <label class="ctL"><input type="checkbox" id="ctE"> Energias (tabela com quantidades)</label>
   <label class="ctL"><input type="checkbox" id="ctA"> Só cartas a partir de R$ <input id="ctV" type="number" min="1" step="1" value="100" style="width:84px"></label>
   <label class="ctL"><input type="checkbox" id="ctPr"> Só cartas em promoção</label>
-  <div class="ctL ctF" style="margin-top:8px"><b>Formato:</b> <label><input type="radio" name="ctF" value="jpg" checked> JPEG (uma imagem por página)</label> <label><input type="radio" name="ctF" value="pdf"> PDF (um arquivo)</label></div>
-  <button class="wa" id="ctGo" type="button" style="margin-top:10px">Gerar catálogo</button><p class="fm" id="ctSt" style="margin:8px 0 0"></p><div id="ctOut"></div></div>`;
-  $('#ctGo').onclick=ctGerar}
+  <div class="ctL ctF" style="margin-top:8px"><b>Formato:</b> <label><input type="radio" name="ctF" value="jpg" checked> JPEG (uma imagem por página)</label> <label><input type="radio" name="ctF" value="pdf"> PDF (um arquivo)</label> <label><input type="radio" name="ctF" value="ambos"> Os dois juntos (imagens + PDF)</label></div>
+  <div class="ctBt" style="margin-top:10px"><button class="wa" id="ctGo" type="button">Gerar catálogo</button><button class="wa" id="ctTudo" type="button" title="Catálogo completo + energias, num PDF só">Todas as cartas em um PDF</button></div><p class="fm" id="ctSt" style="margin:8px 0 0"></p><div id="ctOut"></div></div>`;
+  $('#ctGo').onclick=ctGerar;
+  $('#ctTudo').onclick=()=>{$('#ctC').checked=true;$('#ctE').checked=true;$('#ctA').checked=false;$('#ctPr').checked=false;document.querySelector('input[name=ctF][value=pdf]').checked=true;ctGerar()}}
 async function ctGerar(){
   const o={comp:$('#ctC').checked,ener:$('#ctE').checked,acima:$('#ctA').checked?Math.max(1,+$('#ctV').value||100):null,promo:$('#ctPr').checked};
   const fmt=document.querySelector('input[name=ctF]:checked').value,st=$('#ctSt'),out=$('#ctOut'),btn=$('#ctGo');
   const pages=ctPages(o);if(!pages.length){st.textContent='Marque pelo menos uma opção que tenha cartas.';return}
   btn.disabled=true;out.innerHTML='';CTR=[];
   try{
-    st.textContent='Preparando…';const h2c=await h2cLib();const PDF=fmt==='pdf'?await pdfLib():null;
+    st.textContent='Preparando…';const h2c=await h2cLib();const PDF=fmt!=='jpg'?await pdfLib():null;
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    let pdf=null;const dia=new Date().toISOString().slice(0,10);
+    let pdf=null;const dia=new Date().toISOString().slice(0,10);const CK={img:[],nome:[],cort:[],tam:pages.filter(p=>p.tp==='g').map(p=>p.items.length)};
     for(let k=0;k<pages.length;k++){
       st.textContent='Gerando página '+(k+1)+' de '+pages.length+'…';await new Promise(r=>setTimeout(r,30));
       const w=document.createElement('div');w.className='ctw';w.innerHTML='<style>'+CT_CSS+'</style>'+ctHTML(pages[k]);document.body.appendChild(w);
-      await Promise.all([...w.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
+      await ctImgs(w);
       w.querySelectorAll('.ctn').forEach(n=>{let s=17;while(n.scrollWidth>n.clientWidth&&s>10){s-=.5;n.style.fontSize=s+'px'}});
-      const cv=await h2c(w,{scale:1,backgroundColor:'#0c0a0f',useCORS:true,logging:false,width:1394,windowWidth:1394});w.remove();
+      ctConf(w,pages[k],k,CK);
+      const H=Math.ceil(w.scrollHeight);let cv=await h2c(w,{scale:1,backgroundColor:'#0c0a0f',useCORS:true,logging:false,width:1394,height:H,windowWidth:1394,windowHeight:Math.max(innerHeight,H)});
+      if(cv.height<H-2)CK.cort.push('página '+(k+1)+' (imagem saiu mais curta que a página)');w.remove();
       const url=cv.toDataURL('image/jpeg',.92);
-      if(fmt==='pdf'){if(!pdf)pdf=new PDF({unit:'px',format:[cv.width,cv.height],hotfixes:['px_scaling'],orientation:cv.width>cv.height?'l':'p'});else pdf.addPage([cv.width,cv.height],cv.width>cv.height?'l':'p');pdf.addImage(url,'JPEG',0,0,cv.width,cv.height)}
+      if(PDF){if(!pdf)pdf=new PDF({unit:'px',format:[cv.width,cv.height],hotfixes:['px_scaling'],orientation:cv.width>cv.height?'l':'p'});else pdf.addPage([cv.width,cv.height],cv.width>cv.height?'l':'p');pdf.addImage(url,'JPEG',0,0,cv.width,cv.height)}
       CTR.push({url,nome:pages[k].nome+'_'+dia+'.jpg'})}
-    st.textContent='Pronto: '+pages.length+(pages.length>1?' páginas':' página')+'.';
+    st.innerHTML='Pronto: '+pages.length+(pages.length>1?' páginas':' página')+'.<br>'+ctRel(CK);
     let h='';
-    if(fmt==='pdf'){const blob=pdf.output('blob'),pu=URL.createObjectURL(blob),nm='catalogo_cartas_'+dia+'.pdf';
-      h+=`<div class="ctBt"><button class="wa" id="ctDlP" type="button">Baixar PDF</button><button class="wa" id="ctShP" type="button" hidden>Compartilhar</button></div>`;
-      out.innerHTML=h+'<div class="ctTh">'+CTR.map(r=>`<img src="${r.url}" alt="">`).join('')+'</div>';
+    if(PDF){const blob=pdf.output('blob'),pu=URL.createObjectURL(blob),nm='catalogo_cartas_'+dia+'.pdf';
+      h+=`<div class="ctBt"><button class="wa" id="ctDlP" type="button">Baixar PDF (${CTR.length} ${CTR.length>1?'páginas':'página'})</button><button class="wa" id="ctShP" type="button" hidden>Compartilhar PDF</button></div>`;
+      out.innerHTML=h;h=null;
       $('#ctDlP').onclick=()=>ctDl(pu,nm);
-      const f=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('#ctShP').hidden=false;$('#ctShP').onclick=()=>navigator.share({files:[f],title:nm}).catch(()=>{})}
-    }else{
-      out.innerHTML=`<div class="ctBt"><button class="wa" id="ctDlA" type="button">Baixar todas (${CTR.length})</button><button class="wa" id="ctShA" type="button" hidden>Compartilhar</button></div><div class="ctTh">${CTR.map((r,k)=>`<a href="${r.url}" download="${r.nome}"><img src="${r.url}" alt=""><span>Baixar ${k+1}</span></a>`).join('')}</div>`;
+      const f=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('#ctShP').hidden=false;$('#ctShP').onclick=()=>navigator.share({files:[f],title:nm}).catch(()=>{})}}
+    if(fmt==='pdf'){out.insertAdjacentHTML('beforeend','<div class="ctTh">'+CTR.map(r=>`<img src="${r.url}" alt="">`).join('')+'</div>')}
+    else{
+      out.insertAdjacentHTML('beforeend',`<div class="ctBt"><button class="wa" id="ctDlA" type="button">Baixar todas as imagens (${CTR.length})</button><button class="wa" id="ctShA" type="button" hidden>Compartilhar imagens</button></div><div class="ctTh">${CTR.map((r,k)=>`<a href="${r.url}" download="${r.nome}"><img src="${r.url}" alt=""><span>Baixar ${k+1}</span></a>`).join('')}</div>`);
       $('#ctDlA').onclick=async()=>{for(const r of CTR){ctDl(r.url,r.nome);await new Promise(x=>setTimeout(x,450))}};
       const fl=await Promise.all(CTR.map(async r=>new File([await (await fetch(r.url)).blob()],r.nome,{type:'image/jpeg'})));
       if(navigator.canShare&&navigator.canShare({files:fl})){$('#ctShA').hidden=false;$('#ctShA').onclick=()=>navigator.share({files:fl}).catch(()=>{})}}
