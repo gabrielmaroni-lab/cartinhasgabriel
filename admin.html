@@ -2,7 +2,8 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Painel da loja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#0c0a0f;--sf:#17121c;--sf2:#1f1826;--ln:#34263f;--ink:#f4eef8;--mu:#b4a6c0;--pu:#8e44ad;--pu2:#a63dff;--lt:#e2b6ff;--ok:#4dc247;--warn:#f2a541;--err:#ff6b6b;--pt:#1f9d55;--en:#2563eb;--jp:#d62828;--cn:#e8820c}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -110,6 +111,43 @@ nav.tabs.sub button{font-size:13px;padding:5px 12px}
 .dseg button[aria-pressed=true]{background:var(--pu);color:#fff}
 .dsc input{flex:1 1 90px;min-width:80px}
 .dsv{font-weight:800;color:var(--ok);white-space:nowrap}
+/* ===== visual v2 do painel: mesmo padrão da loja (Fraunces + Inter, sóbrio) ===== */
+:root{--bg:#0d0c11;--sf:#15141b;--sf2:#1c1a23;--ln:rgba(255,255,255,.1);--ink:#f3f1f6;--mu:#a29db0;--pu:#a970ff;--pu2:#a970ff;--lt:#c9a7ff;--disp:"Fraunces",Georgia,serif;color-scheme:dark}
+body{font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:rgba(13,12,17,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+header b{font:600 20px/1 var(--disp);letter-spacing:-.01em}
+.btn{background:var(--ink);color:#111;border-radius:999px;font-weight:600;min-height:40px;padding:9px 18px;transition:background .15s,opacity .15s}
+.btn:hover{background:#fff}
+.btn.s{background:transparent;border:1px solid rgba(255,255,255,.16);color:var(--ink)}.btn.s:hover{background:rgba(255,255,255,.06)}
+.btn.d{border-radius:999px}.btn.sm{min-height:34px;padding:6px 12px}
+nav.tabs button{font-weight:600;min-height:38px}
+nav.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#111}
+input,select,textarea{border:1px solid var(--ln);border-radius:10px;background:var(--sf2);min-height:40px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--lt);outline-offset:2px}
+.row,.card,.kpi,dialog,#login{border:1px solid var(--ln)}
+.card h3,.dh h2,#login h1{font-family:var(--disp);font-weight:500;letter-spacing:-.01em}
+.kpi b{font-variant-numeric:tabular-nums}td,.pr input{font-variant-numeric:tabular-nums}
+.toast{border:1px solid rgba(255,255,255,.2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:760px){.btn{min-height:44px}.qty button{width:44px;height:44px}}
+
+/* sininho de novidades */
+.bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.bell:hover{background:rgba(255,255,255,.06)}
+.bell i{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff5d6c;box-shadow:0 0 0 2px var(--bg)}
+#nvdlg{width:min(560px,calc(100% - 24px))}
+#nvdlg ul{margin:0;padding:0 18px 4px 34px;display:flex;flex-direction:column;gap:10px}
+#nvdlg li b{display:block}#nvdlg li span{color:var(--mu);font-size:14px}
+#nvdlg .nvq{padding:6px 18px 0;color:var(--mu);font-size:13px}
+
+/* entradas de estoque */
+.en-sel{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;grid-column:1/-1}
+.en-sel img{width:46px;height:64px;object-fit:cover;border-radius:5px;background:#000}
+.en-res{grid-column:1/-1}
+.en-calc{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.en-calc div span{display:block;font-size:12px;color:var(--mu);font-weight:600}.en-calc div b{font-size:18px;font-variant-numeric:tabular-nums}
+.mg-ok{color:var(--ok)}.mg-mid{color:var(--warn)}.mg-bad{color:var(--err)}
+.en-sug{display:flex;gap:8px;align-items:end;flex-wrap:wrap;grid-column:1/-1}.en-sug label{flex:0 1 150px}
 </style></head><body>
 
 <section id="login" hidden>
@@ -122,10 +160,12 @@ nav.tabs.sub button{font-size:13px;padding:5px 12px}
 
 <div id="app" hidden>
 <header><div class="wrap"><b id="hTitle">Painel da loja</b><span class="who" id="who"></span>
+  <button class="bell" id="nvBell" type="button" aria-label="Novidades do painel" title="Novidades"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="nvDot" hidden></i></button>
   <a class="btn s sm" href="/">← Voltar à loja</a><button class="btn s sm" id="out">Sair</button></div>
   <div class="wrap"><nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-tab="ped">Pedidos</button>
     <button role="tab" data-tab="prod" aria-selected="true">Produtos</button>
+    <button role="tab" data-tab="ent">Entradas</button>
     <button role="tab" data-tab="cli">Clientes</button>
     <button role="tab" data-tab="imp">Importar planilha</button>
     <span class="tsep" aria-hidden="true"></span>
@@ -156,6 +196,32 @@ nav.tabs.sub button{font-size:13px;padding:5px 12px}
   </div>
   <p class="note" id="sum"></p>
   <div class="list" id="list"></div>
+</section>
+
+<!-- ENTRADAS DE ESTOQUE (custo e margem) -->
+<section data-pane="ent" hidden>
+  <div class="kpis" id="enK"></div>
+  <form class="card" id="enF" autocomplete="off" onsubmit="return false">
+    <h3>Nova entrada de estoque</h3>
+    <p class="note">Registre o que chegou e quanto custou. O painel soma ao estoque e calcula o custo médio e a margem de cada produto. O custo nunca aparece para o cliente.</p>
+    <label class="full">Produto<input id="enQ" type="search" placeholder="Busque por nome, número ou coleção"></label>
+    <div class="pe-res en-res" id="enRes" hidden></div>
+    <div class="en-sel" id="enSel" hidden></div>
+    <label>Quantidade<input id="enN" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+    <label>Custo por unidade (R$)<input id="enC" inputmode="decimal" placeholder="0,00"></label>
+    <label>Preço de venda (R$)<input id="enP" inputmode="decimal" placeholder="mantém o atual"></label>
+    <label>Data<input id="enD" type="date"></label>
+    <label>Origem / fornecedor<input id="enO" placeholder="Ex.: Liga, loja X, abertura de booster" list="enOL"></label><datalist id="enOL"></datalist>
+    <label>Observação<input id="enObs" placeholder="Opcional"></label>
+    <label class="chk full"><input type="checkbox" id="enSE"> Já está no estoque (só registrar o custo, não somar quantidade)</label>
+    <div class="en-calc" id="enCalc"></div>
+    <div class="en-sug"><label>Margem desejada (%)<input id="enMA" type="number" min="1" max="95" value="40"></label><button class="btn s" type="button" id="enMB">Calcular preço</button><span class="note" id="enMS" style="margin:0 0 10px"></span></div>
+    <p class="msg full" id="enE"></p>
+    <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="enOk">Registrar entrada</button><button class="btn s" type="button" id="enLimpa">Limpar</button></div>
+  </form>
+  <div class="bar"><label>Buscar no histórico<input id="enHQ" placeholder="Produto, origem ou quem lançou"></label><label style="flex:0 1 200px">Mês<select id="enHM"></select></label><button class="btn s" id="enRef">Atualizar</button><button class="btn s" id="enCsv">Baixar CSV</button></div>
+  <div class="scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Custo un.</th><th>Total</th><th>Preço</th><th>Margem</th><th>Origem</th><th>Por</th><th></th></tr></thead><tbody id="enTb"></tbody></table></div>
+  <p class="note"><b>Margem</b> = (preço − custo) ÷ preço. <b>Custo médio</b> do produto = média ponderada de todas as entradas registradas dele. Excluir um lançamento tira a quantidade do estoque e refaz o custo médio.</p>
 </section>
 
 <!-- PEDIDOS -->
@@ -391,6 +457,9 @@ nav.tabs.sub button{font-size:13px;padding:5px 12px}
   <div class="db" style="display:block"><p class="note">Copie, cole no ChatGPT (ou outra IA) e mande junto as fotos das cartas ou a lista. Ele devolve a planilha pronta para importar.</p><pre class="code" id="prT"></pre>
   <button class="btn" id="prC">Copiar prompt</button></div></dialog>
 
+<dialog id="nvdlg" aria-labelledby="nvT"><div class="dh"><h2 id="nvT">Novidades no painel</h2><button class="btn s sm" type="button" id="nvX" aria-label="Fechar">Fechar</button></div>
+<p class="nvq" id="nvQ"></p><div style="padding:12px 0 4px"><ul id="nvL"></ul></div>
+<div class="df"><button class="btn s" type="button" id="nvNo">Não mostrar novamente</button><button class="btn" type="button" id="nvOk">Entendi</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
 <script>
@@ -419,7 +488,7 @@ async function start(){
   ORIG=JSON.stringify(ITEMS);ORIGC=JSON.stringify(CFG);
   $('#hTitle').textContent='Painel · '+(get(CFG,'loja.nome')||'Loja');
   if(isAdm())loadSec();
-  fillGroups();renderList();renderLay();dirty();await loadPed();abrirHash();
+  fillGroups();renderList();renderLay();dirty();nvAuto();await loadPed();abrirHash();
 }
 /* abrir um pedido direto para edição: admin.html#editar=ID (vem do botão da loja) */
 async function abrirHash(){const m=location.hash.match(/editar=([^&]+)/);if(!m)return;history.replaceState(null,'',location.pathname);
@@ -427,7 +496,7 @@ async function abrirHash(){const m=location.hash.match(/editar=([^&]+)/);if(!m)r
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await api('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:$('#lu').value||'admin',senha:$('#pw').value})});$('#pw').value='';start()}catch(err){$('#lmsg').textContent=err.message}};
 $('#out').onclick=async()=>{if(isDirty()&&!confirm('Há alterações não salvas. Sair mesmo assim?'))return;await api('/api/admin/logout',{method:'POST'}).catch(()=>{});location.reload()};
 const CFGT=['loja','lay','frete','pag','cup','usr','conta'];let LASTCFG='';
-function tab(t){const isC=CFGT.includes(t);if(isC)LASTCFG=t;$('#subtabs').hidden=!isC;$('#tCfg').setAttribute('aria-selected',isC);$$('#tabs button[data-tab],#subtabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta'].includes(t);if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
+function tab(t){const isC=CFGT.includes(t);if(isC)LASTCFG=t;$('#subtabs').hidden=!isC;$('#tCfg').setAttribute('aria-selected',isC);$$('#tabs button[data-tab],#subtabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta','ent'].includes(t);if(t==='ent')loadEnt();if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
 $$('#tabs button[data-tab],#subtabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#tCfg').onclick=()=>{const vis=[...$$('#subtabs button')].filter(b=>!b.hidden);tab(LASTCFG&&vis.some(b=>b.dataset.tab===LASTCFG)?LASTCFG:(vis[0]||{dataset:{tab:'conta'}}).dataset.tab)};
 
@@ -442,7 +511,7 @@ function renderList(){
   $('#sum').textContent=`${L.length} produtos na lista · estoque total: ${tq} unidades · ${brl(tv)}`;
   $('#list').innerHTML=L.slice(0,400).map(i=>`<div class="row${om[i.id]!==JSON.stringify(i)?' dirty':''}${i.q?'':' zero'}" data-id="${esc(i.id)}">
     <img src="${esc(i.img||'')}" alt="" loading="lazy">
-    <div style="min-width:0"><div class="nm">${esc(i.n)}</div><div class="sm">${esc(i.num||'')} ${i.tipo==='produto'?`<span class="b">produto</span>${i.marca?esc(i.marca):''}`:String(i.l||'').split('/').filter(Boolean).map(x=>`<span class="b ${esc(x)}">${esc(x)}</span>`).join('')}${i.v?`<span class="b">${esc(i.v)}</span>`:''}<span>${esc(i.c)}</span><span>· ${esc(i.g)}</span>${(i.fotos||[]).length?`<span>· ${i.fotos.length} fotos</span>`:''}</div></div>
+    <div style="min-width:0"><div class="nm">${esc(i.n)}</div><div class="sm">${esc(i.num||'')} ${i.tipo==='produto'?`<span class="b">produto</span>${i.marca?esc(i.marca):''}`:String(i.l||'').split('/').filter(Boolean).map(x=>`<span class="b ${esc(x)}">${esc(x)}</span>`).join('')}${i.v?`<span class="b">${esc(i.v)}</span>`:''}<span>${esc(i.c)}</span><span>· ${esc(i.g)}</span>${(i.fotos||[]).length?`<span>· ${i.fotos.length} fotos</span>`:''}${i.cu!=null?`<span>· custo ${brl(i.cu)} · <b class="${mgCls(mgOf(i.p,i.cu))}">margem ${mgTxt(mgOf(i.p,i.cu))}</b></span>`:''}</div></div>
     <div class="ctl"><div class="qty"><button type="button" data-d="-1" aria-label="Tirar uma">−</button><span>${i.q}</span><button type="button" data-d="1" aria-label="Mais uma">+</button></div>
     <label class="pr" aria-label="Preço"><input type="number" min="0" step="any" value="${i.p}" data-p></label>
     <button class="btn s sm" type="button" data-ed>Editar</button></div></div>`).join('')+(L.length>400?'<p class="note">Mostrando 400. Use a busca para achar os outros.</p>':'')||'<p class="note">Nenhum produto com esse filtro.</p>';
@@ -878,6 +947,89 @@ $('#salvar').onclick=async()=>{const b=$('#salvar');b.disabled=true;b.textConten
   b.textContent='Salvar alterações';dirty()};
 $('#desf').onclick=()=>{if(!confirm('Descartar as alterações não salvas?'))return;ITEMS=JSON.parse(ORIG);CFG=JSON.parse(ORIGC);SECN={};$$('[data-sec]').forEach(i=>i.value='');fillGroups();renderList();renderLay();dirty()};
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- Novidades: aparece no máximo 3 vezes; o sininho reabre quando quiser ---------- */
+const NV_VER='2026-12-05',NV_MAX=3,NV_KEY='nv:'+NV_VER;
+const NOVIDADES=[
+ ['Entradas de estoque com custo e margem','Nova aba "Entradas": registre o que chegou e quanto custou. O painel soma ao estoque, calcula o custo médio, a margem e sugere o preço para a margem que você quiser.'],
+ ['Avisos sem repetição','Este quadro aparece no máximo 3 vezes. Depois, as novidades ficam no sininho no topo do painel.'],
+ ['PDF do pedido sempre atualizado','O PDF busca a versão mais recente do pedido, com as cartas adicionadas depois. Botão "PDF" também nas listas de pedidos.'],
+ ['Editor completo de pedido','Mude itens, quantidades, preço por item, desconto (R$ ou %), frete, sinal, cliente e entrega.'],
+ ['Catálogo para WhatsApp e PDF','Cartas inteiras, páginas equilibradas, conferência de fotos e o botão "Todas as cartas em um PDF".'],
+ ['Visual novo','Loja e painel com o mesmo visual, letras mais legíveis e botões maiores no celular.']];
+const nvN=()=>{try{return +localStorage.getItem(NV_KEY)||0}catch(e){return NV_MAX}};
+const nvSet=n=>{try{localStorage.setItem(NV_KEY,n)}catch(e){}};
+function nvDot(){$('#nvDot').hidden=nvN()>=NV_MAX}
+function nvOpen(auto){const n=nvN();
+  $('#nvL').innerHTML=NOVIDADES.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('');
+  $('#nvQ').textContent=auto?`Aviso ${n} de ${NV_MAX}. Depois disso, as novidades ficam só no sininho.`:'Novidades recentes do painel.';
+  $('#nvNo').hidden=!auto;$('#nvdlg').showModal()}
+function nvAuto(){const n=nvN();if(n<NV_MAX){nvSet(n+1);nvOpen(true)}nvDot()}
+$('#nvOk').onclick=$('#nvX').onclick=()=>{$('#nvdlg').close();nvDot()};
+$('#nvNo').onclick=()=>{nvSet(NV_MAX);$('#nvdlg').close();nvDot();toast('Certo. As novidades ficam no sininho.')};
+$('#nvBell').onclick=()=>nvOpen(false);
+
+/* ---------- Entradas de estoque (custo e margem) ---------- */
+let ENT=[],ENSEL=null;
+const enNum=v=>{v=String(v??'').trim().replace(/\s|R\$/g,'');if(!v)return NaN;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v};
+const mgOf=(p,c)=>p>0&&c!=null?(p-c)/p:null;
+const mgTxt=m=>m==null?'—':(Math.round(m*1000)/10).toString().replace('.',',')+'%';
+const mgCls=m=>m==null?'':m>=.3?'mg-ok':m>=.1?'mg-mid':'mg-bad';
+const up50=v=>Math.ceil(v*2-1e-9)/2;
+const hoje=()=>new Date(Date.now()-4*3600e3).toISOString().slice(0,10);
+const dBR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+async function loadEnt(){try{const d=await api('/api/admin/entradas');ENT=d.entradas||[]}catch(e){ENT=[];toast(e.message)}
+  if(!$('#enD').value)$('#enD').value=hoje();
+  const ms=[...new Set(ENT.map(e=>e.data.slice(0,7)))].sort().reverse(),cur=$('#enHM').value;
+  $('#enHM').innerHTML='<option value="">Todos</option>'+ms.map(m=>`<option value="${m}">${m.slice(5)}/${m.slice(0,4)}</option>`).join('');$('#enHM').value=ms.includes(cur)?cur:'';
+  $('#enOL').innerHTML=[...new Set(ENT.map(e=>e.origem).filter(Boolean))].slice(0,30).map(o=>`<option value="${esc(o)}">`).join('');
+  drawEnt()}
+function drawEnt(){
+  const mes=hoje().slice(0,7),EM=ENT.filter(e=>e.data.startsWith(mes)),inv=EM.reduce((s,e)=>s+e.q*e.custo,0),un=EM.reduce((s,e)=>s+e.q,0);
+  const comC=ITEMS.filter(i=>i.q>0&&i.cu!=null),semC=ITEMS.filter(i=>i.q>0&&i.cu==null).length;
+  const vc=comC.reduce((s,i)=>s+i.q*i.cu,0),vv=comC.reduce((s,i)=>s+i.q*i.p,0);
+  $('#enK').innerHTML=`<div class="kpi"><b>${brl(inv)}</b><span>Investido este mês (${un} un.)</span></div><div class="kpi"><b>${brl(vc)}</b><span>Estoque a preço de custo</span></div><div class="kpi"><b>${brl(vv)}</b><span>Mesmo estoque a preço de venda</span></div><div class="kpi"><b class="${mgCls(mgOf(vv,vc))}">${mgTxt(vv?mgOf(vv,vc):null)}</b><span>Margem média do estoque com custo</span></div><div class="kpi"><b>${semC}</b><span>Produtos em estoque sem custo registrado</span></div>`;
+  const t=$('#enHQ').value.trim().toLowerCase(),m=$('#enHM').value;
+  const L=ENT.filter(e=>(!m||e.data.startsWith(m))&&(!t||(e.n+' '+e.num+' '+e.origem+' '+e.por+' '+e.obs).toLowerCase().includes(t)));
+  $('#enTb').innerHTML=L.slice(0,500).map(e=>{const mg=mgOf(e.preco,e.custo);return `<tr><td>${dBR(e.data)}</td><td><b>${esc(e.n)}</b> <span class="note">${esc(e.num)} ${esc(e.l)} ${esc(e.v)}</span>${e.obs?`<br><span class="note">${esc(e.obs)}</span>`:''}</td><td>${e.semEstoque?`<span title="Só custo, não somou ao estoque">${e.q}*</span>`:e.q}</td><td>${brl(e.custo)}</td><td>${brl(e.q*e.custo)}</td><td>${brl(e.preco)}</td><td class="${mgCls(mg)}">${mgTxt(mg)}</td><td>${esc(e.origem)}</td><td>${esc(e.por)}</td><td><button class="btn d sm" type="button" data-edel="${esc(e.eid)}">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">Nenhuma entrada registrada ainda.</td></tr>';
+  enCalc()}
+function enPick(i){ENSEL=i;$('#enRes').hidden=true;$('#enQ').value='';
+  $('#enSel').hidden=!i;if(!i)return enCalc();
+  $('#enSel').innerHTML=`<img src="${esc(i.img||'')}" alt=""><div style="min-width:0"><div class="nm">${esc(i.n)}</div><div class="sm">${esc(i.num||'')} · ${esc(i.l||'')} ${i.v?esc(i.v):''} · ${esc(i.g)}</div><div class="sm">Estoque ${i.q} · preço ${brl(i.p)}${i.cu!=null?` · custo médio ${brl(i.cu)} · margem ${mgTxt(mgOf(i.p,i.cu))}`:' · sem custo registrado'} <button class="btn s sm" type="button" id="enTroca">Trocar</button></div></div>`;
+  $('#enTroca').onclick=()=>{enPick(null);$('#enQ').focus()};$('#enP').placeholder=String(i.p).replace('.',',')+' (atual)';$('#enC').focus();enCalc()}
+$('#enQ').addEventListener('input',()=>{const t=$('#enQ').value.trim().toLowerCase();if(t.length<2){$('#enRes').hidden=true;return}
+  const L=ITEMS.filter(i=>(i.n+' '+(i.num||'')+' '+(i.v||'')+' '+i.g+' '+(i.l||'')).toLowerCase().includes(t)).slice(0,30);
+  $('#enRes').hidden=false;$('#enRes').innerHTML=L.map(i=>`<div data-eid="${esc(i.id)}" style="cursor:pointer"><img src="${esc(i.img||'')}" alt=""><span><b>${esc(i.n)}</b> <span class="note">${esc(i.num||'')} ${esc(i.l||'')} ${esc(i.v||'')} · ${esc(i.g)}</span></span><span>${i.q} un. · ${brl(i.p)}</span></div>`).join('')||'<div><span></span><span class="note">Nada encontrado. Cadastre o produto em Produtos primeiro.</span></div>'});
+$('#enRes').addEventListener('click',e=>{const d=e.target.closest('[data-eid]');if(d)enPick(byId(d.dataset.eid))});
+function enCalc(){const c=enNum($('#enC').value),q=parseInt($('#enN').value)||0,pv=enNum($('#enP').value),p=isNaN(pv)?(ENSEL?ENSEL.p:NaN):pv;
+  if(!ENSEL||isNaN(c)){$('#enCalc').innerHTML=`<div><span>Total da entrada</span><b>—</b></div><div><span>Margem</span><b>—</b></div><div><span>Lucro por unidade</span><b>—</b></div><div><span>Custo médio depois</span><b>—</b></div>`;return}
+  const mg=mgOf(p,c),prev=ENT.filter(e=>String(e.id)===String(ENSEL.id)),qq=prev.reduce((s,e)=>s+e.q,0)+q,tt=prev.reduce((s,e)=>s+e.q*e.custo,0)+q*c;
+  $('#enCalc').innerHTML=`<div><span>Total da entrada</span><b>${brl(q*c)}</b></div><div><span>Margem (preço ${brl(p)})</span><b class="${mgCls(mg)}">${mgTxt(mg)}</b></div><div><span>Lucro por unidade</span><b>${brl(p-c)}</b></div><div><span>Custo médio depois</span><b>${qq?brl(tt/qq):'—'}</b></div>`}
+['#enC','#enN','#enP'].forEach(s=>$(s).addEventListener('input',enCalc));
+$('#enMB').onclick=()=>{const c=enNum($('#enC').value),m=+$('#enMA').value/100;if(isNaN(c)||!(m>0&&m<1)){$('#enMS').textContent='Preencha o custo e a margem.';return}
+  const p=up50(c/(1-m));$('#enP').value=p.toFixed(2).replace('.',',');$('#enMS').textContent=`Preço sugerido ${brl(p)} (arredondado para cima em R$ 0,50).`;enCalc()};
+$('#enLimpa').onclick=()=>{enPick(null);['#enC','#enP','#enO','#enObs'].forEach(s=>$(s).value='');$('#enN').value=1;$('#enSE').checked=false;$('#enE').textContent='';$('#enMS').textContent='';$('#enP').placeholder='mantém o atual'};
+function enLocal(it){const i=byId(it.id);if(!i)return;const o=JSON.parse(ORIG),k=o.findIndex(x=>String(x.id)===String(it.id));
+  for(const f of ['q','p','cu','o']){if(!(f in it))continue;if(it[f]==null||(f==='o'&&!it[f])){delete i[f];if(k>=0)delete o[k][f]}else{i[f]=it[f];if(k>=0)o[k][f]=it[f]}}
+  ORIG=JSON.stringify(o);renderList();dirty()}
+$('#enOk').onclick=async()=>{$('#enE').textContent='';
+  if(JSON.stringify(ITEMS)!==ORIG){$('#enE').textContent='Há alterações de produtos não salvas. Salve ou descarte antes de registrar a entrada.';return}
+  if(!ENSEL){$('#enE').textContent='Escolha o produto.';return}
+  const q=parseInt($('#enN').value),c=enNum($('#enC').value),p=enNum($('#enP').value);
+  if(!(q>=1)){$('#enE').textContent='Quantidade inválida.';return}if(isNaN(c)||c<0){$('#enE').textContent='Informe o custo por unidade.';return}
+  if(!isNaN(p)&&p<c&&!confirm('O preço de venda ficou abaixo do custo. Registrar assim mesmo?'))return;
+  $('#enOk').disabled=true;
+  try{const r=await api('/api/admin/entradas',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:ENSEL.id,q,custo:c,preco:isNaN(p)?'':p,data:$('#enD').value,origem:$('#enO').value,obs:$('#enObs').value,semEstoque:$('#enSE').checked})});
+    enLocal(r.item);toast('Entrada registrada: '+ENSEL.n+(r.entrada.semEstoque?' (só custo)':' +'+q));$('#enLimpa').onclick();await loadEnt()}
+  catch(e){$('#enE').textContent=e.message}finally{$('#enOk').disabled=false}};
+$('#enTb').addEventListener('click',async e=>{const b=e.target.closest('[data-edel]');if(!b)return;const en=ENT.find(x=>x.eid===b.dataset.edel);if(!en)return;
+  if(JSON.stringify(ITEMS)!==ORIG){toast('Salve ou descarte as alterações de produtos antes.');return}
+  if(!confirm(`Excluir a entrada de ${en.q}× ${en.n}?${en.semEstoque?'':' A quantidade sai do estoque.'}`))return;
+  try{const r=await api('/api/admin/entradas?eid='+encodeURIComponent(en.eid),{method:'DELETE'});if(r.item)enLocal(r.item);toast('Entrada excluída');await loadEnt()}catch(err){toast(err.message)}});
+['#enHQ','#enHM'].forEach(s=>$(s).addEventListener('input',drawEnt));$('#enRef').onclick=loadEnt;
+$('#enCsv').onclick=()=>{const L=[['data','produto','numero','idioma','variante','quantidade','custo_un','total','preco','margem_pct','origem','obs','so_custo','por']].concat(ENT.map(e=>[e.data,e.n,e.num,e.l,e.v,e.q,e.custo,(e.q*e.custo).toFixed(2),e.preco,mgOf(e.preco,e.custo)==null?'':(mgOf(e.preco,e.custo)*100).toFixed(1),e.origem,e.obs,e.semEstoque?'sim':'',e.por]));
+  const csv='﻿'+L.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='entradas-estoque.csv';a.click()};
 start();
 </script>
 </body></html>
