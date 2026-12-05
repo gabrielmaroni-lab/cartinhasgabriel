@@ -556,7 +556,7 @@ function drawPed(o){$('#pdT').textContent='Pedido '+o.id;const E=o.entrega||{};c
   <p><b>${esc(o.cliente.nome)}</b>${tel?` · <a href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">WhatsApp ${esc(o.cliente.telefone)}</a>`:''}</p>
   <table><tbody>${o.itens.map(l=>`<tr><td>${l.q}x</td><td>${esc(l.n)} ${esc(l.num)} ${esc(l.l)} ${esc(l.v)} (${esc(l.c)})</td><td>${brl(l.q*l.p)}</td></tr>`).join('')}
   <tr><td></td><td>Subtotal</td><td>${brl(o.subtotal)}</td></tr>${o.desconto?`<tr><td></td><td>${o.cupom&&o.cupom!=='manual'?'Cupom '+esc(o.cupom):'Desconto'}</td><td>-${brl(o.desconto)}</td></tr>`:''}${o.frete?`<tr><td></td><td>Frete ${esc(E.servico)}</td><td>${brl(o.frete)}</td></tr>`:''}<tr><td></td><td><b>Total</b></td><td><b>${brl(o.total)}</b></td></tr>${o.sinal?`<tr><td></td><td>Sinal pago</td><td>-${brl(o.sinal)}</td></tr><tr><td></td><td><b>Falta receber</b></td><td><b>${brl(o.total-o.sinal)}</b></td></tr>`:''}</tbody></table>
-  <div class="tools" style="flex-wrap:wrap;margin:6px 0 10px">${PE_OK.includes(o.status)?'<button class="btn sm" id="pdE">Editar pedido</button>':''}<button class="btn s sm" id="pdD">Duplicar</button><button class="btn s sm" id="pdW">Mandar resumo no WhatsApp</button><button class="btn s sm" id="pdC">Copiar resumo</button></div>${o.avisoLink&&o.status==='aguardando'?`<p class="warn">${esc(o.avisoLink)}</p>`:''}
+  <div class="tools" style="flex-wrap:wrap;margin:6px 0 10px">${PE_OK.includes(o.status)?'<button class="btn sm" id="pdE">Editar pedido</button>':''}<button class="btn s sm" id="pdD">Duplicar</button><button class="btn s sm" id="pdW">Mandar resumo no WhatsApp</button><button class="btn s sm" id="pdC">Copiar resumo</button><button class="btn s sm" id="pdP" title="Gera o PDF com a versão atual do pedido, já com as edições">PDF do pedido</button></div>${o.avisoLink&&o.status==='aguardando'?`<p class="warn">${esc(o.avisoLink)}</p>`:''}
   <p>${E.tipo==='envio'?`<b>Envio:</b> ${esc(E.servico)} (${esc(E.prazo)} dias)<br>${esc(E.rua)}${E.comp?', '+esc(E.comp):''} – ${esc(E.bairro)} – ${esc(E.cidade)} · CEP ${esc(E.cep)} · CPF ${esc(E.cpf)}`:`<b>Retirada:</b> ${esc(E.ponto)} – ${esc(E.endereco)}`}</p>
   ${o.obs?`<p><b>Obs. do cliente:</b> ${esc(o.obs)}</p>`:''}
   <p class="note">Estoque ${o.baixado?'<b class="ok">já baixado</b>':'ainda não baixado (baixa ao marcar como pago)'}.</p>
@@ -565,7 +565,7 @@ function drawPed(o){$('#pdT').textContent='Pedido '+o.id;const E=o.entrega||{};c
   <label style="margin-top:8px">Anotação interna<textarea id="pdN" rows="2">${esc(o.nota||'')}</textarea></label>
   <div class="tools" style="margin-top:8px"><button class="btn sm" id="pdS">Salvar rastreio e anotação</button></div>
   <p class="note" style="margin-bottom:0"><b>Histórico</b></p><ul class="pe-hist">${(o.historico||[]).slice().reverse().map(h=>`<li>${new Date(h.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(STL[h.status]||h.status)}${h.por?' ('+esc(h.por)+')':''}${h.nota?' · '+esc(h.nota):''}</li>`).join('')}</ul>`;
-  if($('#pdE'))$('#pdE').onclick=()=>editPed(o);$('#pdD').onclick=()=>dupPed(o);$('#pdW').onclick=()=>zapPed(o);$('#pdC').onclick=()=>{navigator.clipboard.writeText(resumoPed(o)).then(()=>toast('Resumo copiado'))};
+  if($('#pdE'))$('#pdE').onclick=()=>editPed(o);$('#pdD').onclick=()=>dupPed(o);$('#pdW').onclick=()=>zapPed(o);$('#pdC').onclick=()=>{navigator.clipboard.writeText(resumoPed(o)).then(()=>toast('Resumo copiado'))};$('#pdP').onclick=()=>window.open('/#pdf='+encodeURIComponent(o.id),'_blank');
   $$('#pdB [data-ps]').forEach(b=>b.onclick=async()=>{if(b.dataset.ps==='cancelado'&&!confirm('Cancelar o pedido? Se o estoque já foi baixado, as cartas voltam.'))return;const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,status:b.dataset.ps})});drawPed(n);loadPed();reloadItems()});
   $('#pdS').onclick=async()=>{const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,rastreio:$('#pdR').value,nota:$('#pdN').value})});drawPed(n);toast('Salvo')};
 }
@@ -629,7 +629,7 @@ function editPed(o){
     $('#peS').onclick=async()=>{const b=$('#peS');b.disabled=true;b.textContent='Salvando...';
       const ent=ED.ent==='envio'?{tipo:'envio',cep:ED.cep,rua:ED.rua,comp:ED.comp,bairro:ED.bairro,cidade:ED.cidade}:{tipo:'retirada',ponto:ED.ent==='comb'?-1:Number(ED.ent.slice(1))};
       try{const n=await api('/api/admin/pedidos',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.id,editar:{itens:ED.itens.map(l=>({id:l.id,q:l.q,p:l.p})),desconto:tot().des,frete:ED.frete,sinal:ED.sinal,cliente:{nome:ED.nome,telefone:ED.tel,cpf:ED.cpf},entrega:ent,obs:ED.obs}})});
-        toast('Pedido atualizado');drawPed(n);loadPed();reloadItems()}catch(e){$('#peM').textContent=e.message;b.disabled=false;b.textContent='Salvar alterações'}};
+        toast('Pedido atualizado. O PDF já sai com as alterações.');drawPed(n);loadPed();reloadItems()}catch(e){$('#peM').textContent=e.message;b.disabled=false;b.textContent='Salvar alterações'}};
   }
   draw();
 }
