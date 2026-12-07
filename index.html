@@ -451,6 +451,7 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
 <main class="wrap">
   <p class="count" id="count"></p>
   <div class="grid" id="grid"><p class="empty">Carregando cartas...</p></div>
+  <section class="procura" id="procura" aria-labelledby="procT"><div><h2 id="procT">Não achou a carta que procura?</h2><p>Mande o nome e o código da carta. A gente procura e te avisa no WhatsApp.</p></div><button class="pbtn" type="button" data-proc="1">Pedir uma carta</button></section>
 </main>
 <div style="display:contents"></div><footer class="wrap" id="rodape">Estado das cartas: NM (Near Mint, quase perfeita) e SP (Slightly Played, pouco jogada) · Preços com base no menor anúncio NM da Liga Pokémon · atualizados em 10/11/2026 · estoque sujeito à confirmação no WhatsApp</footer>
 <p class="foot2"><a href="/admin.html">Área da loja · entrar</a></p>
@@ -462,6 +463,19 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
 
 <div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="pvb" id="pvb"></div></div>
 <div class="shade" id="shade" hidden></div>
+<div class="pv" id="prc" hidden role="dialog" aria-modal="true" aria-labelledby="prcT"><form class="pvb prcb" id="prcF" novalidate autocomplete="on">
+ <button class="pvx" type="button" id="prcX" aria-label="Fechar">×</button>
+ <h2 id="prcT">Pedir uma carta</h2>
+ <p class="prcI">Diga qual carta você procura. Se a gente encontrar, avisa você no WhatsApp.</p>
+ <label>Nome da carta *<input id="prN" maxlength="80" required placeholder="Ex.: Pikachu ex"></label>
+ <label>Código da carta *<input id="prC" maxlength="24" required placeholder="Ex.: 025/165" autocapitalize="characters"><small>É o número no canto de baixo da carta, ao lado do símbolo da coleção.</small></label>
+ <label>Idioma<select id="prL"><option value="Qualquer">Qualquer idioma</option><option value="PT">Português</option><option value="EN">Inglês</option><option value="JP">Japonês</option><option value="CN">Chinês</option></select></label>
+ <div class="prc2"><label>Seu nome *<input id="prNo" maxlength="60" required autocomplete="name"></label><label>WhatsApp com DDD *<input id="prW" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="(92) 99999-9999"></label></div>
+ <label>Observação<textarea id="prO" maxlength="300" rows="2" placeholder="Opcional: estado, variação, quanto quer pagar..."></textarea></label>
+ <input class="hp" id="prHp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <p class="prcE" id="prE" role="alert" hidden></p>
+ <button class="pbtn" type="submit" id="prOk">Enviar pedido</button>
+</form></div>
 <div class="pv" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="resT"><div class="pvb resb" id="resb"></div></div>
 <aside class="drawer" id="drawer" hidden aria-label="Carrinho">
   <div class="dh"><h2 id="dTitle">Seu pedido</h2><button class="x" id="close" aria-label="Fechar carrinho">×</button></div>
@@ -616,7 +630,7 @@ function render(){
     <div class="meta">${metaH(i)}</div>
     <div class="name">${i.n}</div>
     <div class="pr"><span class="pp">${i.o?`<s class="old">${brl(i.o)}</s>`:''}<span class="price">${brl(i.p)}</span></span><span class="stock">${i.q} disp.${ADM&&i.res?`<span class="resv">${i.res} res.</span>`:''}</span></div>
-    <div class="c">${ctl(i)}</div></div></article>`).join(''):'<p class="empty">Nenhuma carta encontrada com esse filtro.</p>');
+    <div class="c">${ctl(i)}</div></div></article>`).join(''):`<p class="empty">Nenhuma carta encontrada com esse filtro.<br><button class="pbtn sm" type="button" data-proc="1">Pedir ${t?'esta carta':'uma carta'}</button></p>`);window.__LN=L.length;
 }
 function refreshCard(id){if(PVI&&String(PVI.id)===String(id)&&$('#pvC'))$('#pvC').innerHTML=ctl(byId[id]);const el=document.querySelector(`.card[data-id="${id}"] .c`);if(el)el.innerHTML=ctl(byId[id])}
 const isShip=()=>{const r=document.querySelector('input[name=ent]:checked');return !!r&&r.value==='envio'};
@@ -661,12 +675,13 @@ function cartUI(){
 }
 function change(id,d){
   const i=byId[id];const n=Math.max(0,Math.min(i.q,(cart[id]||0)+d));
+  if(d>0&&n>(cart[id]||0))TK('cart',{c:String(i.id)});
   if(n)cart[id]=n;else delete cart[id];
   refreshCard(id);cartUI();
 }
 let PVI=null,PVK=0;
 const fotosOf=i=>(i.fotos&&i.fotos.length)?i.fotos:[i.img];
-function openPV(id){const i=byId[id];if(!i)return;PVI=i;PVK=0;drawPV();$('#pv').hidden=false;document.body.style.overflow='hidden'}
+function openPV(id){const i=byId[id];if(!i)return;TK('card',{c:String(i.id)});PVI=i;PVK=0;drawPV();$('#pv').hidden=false;document.body.style.overflow='hidden'}
 function closePV(){$('#pv').hidden=true;document.body.style.overflow='';PVI=null}
 function drawPV(){const i=PVI,F=fotosOf(i);
  $('#pvb').innerHTML=`<button class="pvx" type="button" id="pvClose" aria-label="Fechar">×</button>
@@ -703,7 +718,7 @@ const openD=()=>{$('#drawer').hidden=false;$('#shade').hidden=false};
 const closeD=()=>{$('#drawer').hidden=true;$('#shade').hidden=true};
 $('#open').onclick=openD;$('#close').onclick=closeD;$('#shade').onclick=closeD;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
-$('#q').oninput=e=>{q=e.target.value;render()};
+let schT;$('#q').oninput=e=>{q=e.target.value;render();clearTimeout(schT);schT=setTimeout(()=>{const t=q.trim();if(t.length>=2)TK('search',{q:t,n:window.__LN})},1500)};
 $('#lang').onchange=e=>{lang=e.target.value;render()};
 $('#sort').onchange=e=>{sort=e.target.value;render()};
 let FR=[];const frSel=()=>{const r=document.querySelector('input[name=fr]:checked');return r?FR[+r.value]:null};
@@ -725,6 +740,7 @@ $('#fin').onclick=async()=>{const p=problem();if(!p&&window.__DEMO){closeD();$('
     entrega:ent==='envio'?{tipo:'envio',cep:v('cep'),servico:f&&f.nome,cpf:v('cpf'),rua:v('rua'),comp:v('comp'),bairro:v('bairro'),cidade:v('cidade')}:{tipo:'retirada',ponto:+ent.slice(1)}};
   try{const r=await fetch('/api/pedido',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
     if(!r.ok)throw new Error(d.erro||'Não consegui registrar o pedido.');
+    if(!ADM)body.itens.forEach(x=>TK('order',{c:String(x.id),n:x.q}));TK.flush();
     cart={};save();refreshAll();closeD();showRes(d,body.pagamento);
   }catch(e){$('#err').textContent=e.message;$('#err').hidden=false}
   b.disabled=false;b.textContent='Finalizar pedido'};
@@ -1179,6 +1195,39 @@ async function boot(){
     $('#resb').innerHTML=`<h2 id="resT">Pedido ${esc(d.id)}</h2><p>${st}</p><span class="num">Total ${brl(d.total)}</span><button class="b2" type="button" id="resClose">Fechar</button>`;$('#res').hidden=false;$('#resClose').onclick=()=>{$('#res').hidden=true;history.replaceState(null,'','/')}}}catch(e){}}
 }
 boot();
+/* ---------- estatísticas anônimas (sem nome, telefone ou IP) ---------- */
+function TK(t,x){if(ADM)return;TK.q.push(Object.assign({t},x||{}));clearTimeout(TK.tm);TK.tm=setTimeout(TK.flush,4000)}
+TK.q=[];
+(function(){const rid=()=>Math.random().toString(36).slice(2,12)+Date.now().toString(36);let v,s,o='';
+ try{v=localStorage.getItem('vid');if(!v){v=rid();localStorage.setItem('vid',v)}s=sessionStorage.getItem('sid');if(!s){s=rid();sessionStorage.setItem('sid',s)}}catch(e){v=v||rid();s=s||v}
+ const P=new URLSearchParams(location.search);try{o=(P.get('o')||P.get('utm_source')||sessionStorage.getItem('o')||'').slice(0,30);if(o)sessionStorage.setItem('o',o)}catch(e){}
+ const r=document.referrer||'';
+ TK.flush=()=>{if(!TK.q.length)return;const b=JSON.stringify({v,s,o,r,e:TK.q.splice(0,40)});let ok=false;try{ok=navigator.sendBeacon&&navigator.sendBeacon('/api/ev',new Blob([b],{type:'application/json'}))}catch(e){}if(!ok)fetch('/api/ev',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:true}).catch(()=>{})};
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')TK.flush()});addEventListener('pagehide',()=>TK.flush());
+ setTimeout(()=>TK('view'),1200);
+})();
+/* ---------- Pedir uma carta ---------- */
+function openPrc(pre){const f=$('#prcF');$('#prE').hidden=true;if(pre&&!$('#prN').value)$('#prN').value=pre;$('#prc').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$(pre?'#prC':'#prN').focus(),50)}
+function closePrc(){$('#prc').hidden=true;document.body.style.overflow=''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-proc]');if(b){e.preventDefault();openPrc(q.trim())}});
+$('#prcX').onclick=closePrc;$('#prc').addEventListener('click',e=>{if(e.target.id==='prc')closePrc()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#prc').hidden)closePrc()});
+$('#prW').addEventListener('input',e=>{const d=digits(e.target.value).slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
+$('#prcF').onsubmit=async e=>{e.preventDefault();const E=$('#prE'),v=id=>$('#'+id).value.trim();
+ const err=(m,id)=>{E.textContent=m;E.hidden=false;if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).focus()}};
+ ['prN','prC','prNo','prW'].forEach(id=>$('#'+id).removeAttribute('aria-invalid'));
+ if(v('prN').length<2)return err('Escreva o nome da carta.','prN');
+ if(!/^[A-Za-z0-9][A-Za-z0-9 \/.\-]{0,23}$/.test(v('prC')))return err('Escreva o código da carta (o número embaixo, ex.: 025/165).','prC');
+ if(v('prNo').length<2)return err('Escreva seu nome.','prNo');
+ if(digits(v('prW')).length<10)return err('Escreva seu WhatsApp com DDD.','prW');
+ const b=$('#prOk');b.disabled=true;b.textContent='Enviando...';
+ try{const r=await fetch('/api/procura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carta:v('prN'),codigo:v('prC'),idioma:$('#prL').value,nome:v('prNo'),whats:v('prW'),obs:v('prO'),site:$('#prHp').value})});const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.erro||'Não consegui enviar agora. Tente de novo.');
+  $('#prcF').innerHTML='<button class="pvx" type="button" id="prcX2" aria-label="Fechar">×</button><h2 id="prcT">Pedido recebido!</h2><p class="prcI">Vamos procurar a carta e te chamar no WhatsApp quando encontrar.</p><button class="pbtn" type="button" id="prcOk2">Fechar</button>';
+  $('#prcX2').onclick=$('#prcOk2').onclick=()=>{closePrc();location.hash=''};
+ }catch(x){err(x.message)}finally{if($('#prOk')){b.disabled=false;b.textContent='Enviar pedido'}}};
+if(location.hash==='#pedir'||location.hash==='#procura')setTimeout(()=>openPrc(''),600);
+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"><style id="v2">/* ===== Layout v2 (teste) · sóbrio, a carta é a cor ===== */
@@ -1368,4 +1417,16 @@ label,.ol{font-family:var(--body)!important;font-weight:600!important}
 }
 @media (max-width:420px){.grid{gap:22px 12px!important}.name{font-size:14.5px!important}.price{font-size:15.5px!important}}
 @media (prefers-reduced-motion:reduce){.art,.card:hover .art,.col,.bar{transition:none!important;transform:none!important}}
+/* Pedir uma carta */
+.procura{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:40px 0 8px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.procura h2{font:500 22px/1.2 var(--disp,"Fraunces",Georgia,serif);margin:0 0 4px}.procura p{margin:0;color:var(--muted)}
+.pbtn{background:var(--ink);color:#111;border:0;border-radius:999px;padding:12px 20px;font:600 15px/1 inherit;min-height:44px;cursor:pointer}.pbtn:hover{background:#fff}.pbtn.sm{margin-top:12px;font-size:14px}
+.pbtn:focus-visible{outline:2px solid #c9a7ff;outline-offset:3px}
+.prcb{display:flex!important;flex-direction:column;gap:12px;max-width:480px;padding:24px!important;grid-template-columns:none!important}
+.prcb h2{margin:0;font:500 24px/1.2 var(--disp,"Fraunces",Georgia,serif)}.prcI{margin:0;color:var(--muted)}
+.prcb label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.prcb input,.prcb select,.prcb textarea{font:16px/1.3 inherit;color:var(--ink);background:var(--s2,#1c1a23);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+.prcb input[aria-invalid=true]{border-color:#ff6b7a}.prcb small{font-weight:400;color:var(--muted);font-size:12.5px}
+.prc2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.prc2{grid-template-columns:1fr}}
+.prcE{margin:0;color:#ff8a96;font-weight:600}.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 </style></body></html>

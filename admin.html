@@ -131,6 +131,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:760px){.btn{min-height:44px}.qty button{width:44px;height:44px}}
 
+/* visitas e procuras */
+.tb{display:inline-block;min-width:18px;padding:1px 6px;border-radius:999px;background:#ff5d6c;color:#fff;font-size:11px;font-weight:700;margin-left:4px}
+.vbox{display:block;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin:14px 0}.vbox h3{margin:0 0 12px;font:500 18px/1.2 var(--disp)}.vgrid .vbox{margin:0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:14px 0}
+.vchart{display:flex;align-items:flex-end;gap:4px;height:150px;padding:8px 4px 0;border-bottom:1px solid var(--ln)}
+.vchart div{flex:1;min-width:6px;background:var(--lt);border-radius:4px 4px 0 0;position:relative;opacity:.85}.vchart div:hover{opacity:1}
+.vchart div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mu);white-space:nowrap}
+.vdays{display:flex;gap:4px;font-size:10px;color:var(--mu);padding:4px}.vdays span{flex:1;text-align:center;min-width:6px;overflow:hidden}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.vbar{height:6px;border-radius:3px;background:var(--lt);opacity:.7;margin-top:4px}
+.vcard{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13.5px}.vcard img{width:36px;height:50px;object-fit:cover;border-radius:4px;background:#000}
+.vnum{font-variant-numeric:tabular-nums;color:var(--mu);font-size:12.5px;text-align:right;white-space:nowrap}.vnum b{color:var(--ink)}
+.vfun{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.vfun div{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:12px;text-align:center}.vfun b{display:block;font-size:22px}.vfun span{font-size:12px;color:var(--mu)}
+@media (max-width:640px){.vfun{grid-template-columns:1fr 1fr}}
+.vlinks{display:flex;flex-wrap:wrap;gap:8px}.vlinks button{font-size:13px}
+.prow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);margin-bottom:10px}
+.prow h4{margin:0 0 4px;font-size:16px}.prow .sm{color:var(--mu);font-size:13px}.prow .ac{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ptem{display:inline-block;background:#1f6f43;color:#d7ffe6;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}
+@media (max-width:640px){.prow{grid-template-columns:1fr}.prow .ac{align-items:stretch}}
+
 /* sininho de novidades */
 .bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .bell:hover{background:rgba(255,255,255,.06)}
@@ -166,6 +186,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <button role="tab" data-tab="ped">Pedidos</button>
     <button role="tab" data-tab="prod" aria-selected="true">Produtos</button>
     <button role="tab" data-tab="ent">Entradas</button>
+    <button role="tab" data-tab="vis">Visitas</button>
+    <button role="tab" data-tab="prc">Procuras <span class="tb" id="prcN" hidden></span></button>
     <button role="tab" data-tab="cli">Clientes</button>
     <button role="tab" data-tab="imp">Importar planilha</button>
     <span class="tsep" aria-hidden="true"></span>
@@ -222,6 +244,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="bar"><label>Buscar no histórico<input id="enHQ" placeholder="Produto, origem ou quem lançou"></label><label style="flex:0 1 200px">Mês<select id="enHM"></select></label><button class="btn s" id="enRef">Atualizar</button><button class="btn s" id="enCsv">Baixar CSV</button></div>
   <div class="scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Custo un.</th><th>Total</th><th>Preço</th><th>Margem</th><th>Origem</th><th>Por</th><th></th></tr></thead><tbody id="enTb"></tbody></table></div>
   <p class="note"><b>Margem</b> = (preço − custo) ÷ preço. <b>Custo médio</b> do produto = média ponderada de todas as entradas registradas dele. Excluir um lançamento tira a quantidade do estoque e refaz o custo médio.</p>
+</section>
+
+<!-- VISITAS (estatísticas anônimas) -->
+<section data-pane="vis" hidden>
+  <div class="bar"><label style="flex:0 1 220px">Período<select id="visD"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></label><button class="btn s" id="visR">Atualizar</button><span class="note" id="visM" style="margin:0"></span></div>
+  <div id="visB"><p class="note">Carregando...</p></div>
+  <div class="vbox"><h3>Links marcados para divulgar</h3><p class="note">Use estes links para saber de onde vem cada visita. Toque para copiar.</p><div class="vlinks" id="visL"></div></div>
+  <p class="note">Contagem anônima: não guarda nome, telefone nem IP de quem visita. Visitas suas e da equipe (logadas no painel) não entram na conta.</p>
+</section>
+
+<!-- PROCURAS ("Pedir uma carta" da loja) -->
+<section data-pane="prc" hidden>
+  <div class="bar"><label>Buscar<input id="prcQ" placeholder="Carta, código, nome ou WhatsApp"></label><label style="flex:0 1 200px">Situação<select id="prcS"><option value="abertos">Em aberto</option><option value="">Todas</option><option value="novo">Novo</option><option value="procurando">Procurando</option><option value="encontrei">Encontrei</option><option value="avisado">Cliente avisado</option><option value="descartado">Descartado</option></select></label><button class="btn s" id="prcR">Atualizar</button><button class="btn s" id="prcLink">Copiar link do formulário</button></div>
+  <div id="prcL"></div>
+  <p class="note">Os clientes pedem pela loja, no botão "Pedir uma carta" ou no link <b>cartinhasgabriel.pages.dev/#pedir</b>. Quando a carta pedida já está no seu estoque, aparece "Tem no estoque".</p>
 </section>
 
 <!-- PEDIDOS -->
@@ -488,7 +525,7 @@ async function start(){
   ORIG=JSON.stringify(ITEMS);ORIGC=JSON.stringify(CFG);
   $('#hTitle').textContent='Painel · '+(get(CFG,'loja.nome')||'Loja');
   if(isAdm())loadSec();
-  fillGroups();renderList();renderLay();dirty();nvAuto();await loadPed();abrirHash();
+  fillGroups();renderList();renderLay();dirty();nvAuto();loadPrc().catch(()=>{});await loadPed();abrirHash();
 }
 /* abrir um pedido direto para edição: admin.html#editar=ID (vem do botão da loja) */
 async function abrirHash(){const m=location.hash.match(/editar=([^&]+)/);if(!m)return;history.replaceState(null,'',location.pathname);
@@ -496,7 +533,7 @@ async function abrirHash(){const m=location.hash.match(/editar=([^&]+)/);if(!m)r
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='';try{await api('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:$('#lu').value||'admin',senha:$('#pw').value})});$('#pw').value='';start()}catch(err){$('#lmsg').textContent=err.message}};
 $('#out').onclick=async()=>{if(isDirty()&&!confirm('Há alterações não salvas. Sair mesmo assim?'))return;await api('/api/admin/logout',{method:'POST'}).catch(()=>{});location.reload()};
 const CFGT=['loja','lay','frete','pag','cup','usr','conta'];let LASTCFG='';
-function tab(t){const isC=CFGT.includes(t);if(isC)LASTCFG=t;$('#subtabs').hidden=!isC;$('#tCfg').setAttribute('aria-selected',isC);$$('#tabs button[data-tab],#subtabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta','ent'].includes(t);if(t==='ent')loadEnt();if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
+function tab(t){const isC=CFGT.includes(t);if(isC)LASTCFG=t;$('#subtabs').hidden=!isC;$('#tCfg').setAttribute('aria-selected',isC);$$('#tabs button[data-tab],#subtabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('#saveBar').hidden=['ped','cli','imp','usr','conta','ent','vis','prc'].includes(t);if(t==='ent')loadEnt();if(t==='vis')loadVis();if(t==='prc')loadPrc();if(t==='usr')loadUsers();if(t==='conta')loadConta();if(t==='ped')loadPed();if(t==='cli')loadCli()}
 $$('#tabs button[data-tab],#subtabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#tCfg').onclick=()=>{const vis=[...$$('#subtabs button')].filter(b=>!b.hidden);tab(LASTCFG&&vis.some(b=>b.dataset.tab===LASTCFG)?LASTCFG:(vis[0]||{dataset:{tab:'conta'}}).dataset.tab)};
 
@@ -948,9 +985,61 @@ $('#salvar').onclick=async()=>{const b=$('#salvar');b.disabled=true;b.textConten
 $('#desf').onclick=()=>{if(!confirm('Descartar as alterações não salvas?'))return;ITEMS=JSON.parse(ORIG);CFG=JSON.parse(ORIGC);SECN={};$$('[data-sec]').forEach(i=>i.value='');fillGroups();renderList();renderLay();dirty()};
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 
+/* ---------- Visitas (estatísticas anônimas) ---------- */
+const nf=n=>Number(n||0).toLocaleString('pt-BR');
+const ddmm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+async function loadVis(){const dias=$('#visD').value;$('#visM').textContent='Carregando...';
+ const site=location.origin;$('#visL').innerHTML=[['Status do WhatsApp','status'],['Grupo do WhatsApp','grupo'],['WhatsApp (conversa)','whats'],['Instagram (bio/stories)','insta'],['Facebook','face'],['TikTok','tiktok']].map(([n,o])=>`<button class="btn s sm" type="button" data-cp="${site}/?o=${o}">${n}</button>`).join('');
+ let d;try{d=await api('/api/admin/visitas?dias='+dias)}catch(e){$('#visB').innerHTML=`<p class="msg">${esc(e.message)}</p>`;$('#visM').textContent='';return}
+ $('#visM').textContent='';
+ if(d.semBanco){$('#visB').innerHTML='<p class="msg">O banco de visitas ainda não está ligado ao site.</p>';return}
+ const t=d.total||{},f=d.funil||{};
+ const dl=[];for(let k=+dias-1;k>=0;k--)dl.push(new Date(Date.now()-4*3600e3-k*86400e3).toISOString().slice(0,10));
+ const by=Object.fromEntries((d.porDia||[]).map(x=>[x.dia,x]));const mx=Math.max(1,...dl.map(x=>(by[x]||{}).visitantes||0));
+ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+ const cs=(d.cartas||[]).map(c=>({...c,it:byId(c.card)})).filter(c=>c.it);
+ const buscas=d.buscas||[];const sem=buscas.filter(b=>!b.menor);
+ const mo=Math.max(1,...(d.origens||[]).map(o=>o.visitas));
+ $('#visB').innerHTML=`<div class="kpis"><div class="kpi"><b>${nf(t.visitantes)}</b><span>Pessoas diferentes</span></div><div class="kpi"><b>${nf(t.visitas)}</b><span>Visitas</span></div><div class="kpi"><b>${nf(f.abriram)}</b><span>Abriram alguma carta</span></div><div class="kpi"><b>${nf(f.compraram)}</b><span>Fizeram pedido (${pct(f.compraram,f.entraram)})</span></div></div>
+ <div class="vbox"><h3>Pessoas por dia</h3>${+dias>1?`<div class="vchart">${dl.map(x=>{const v=(by[x]||{}).visitantes||0;return `<div style="height:${Math.max(2,v/mx*100)}%" title="${ddmm(x)}: ${v} pessoas, ${(by[x]||{}).pedidos||0} itens pedidos"><span>${v||''}</span></div>`}).join('')}</div><div class="vdays">${dl.map((x,k)=>`<span>${dl.length<=14||k%Math.ceil(dl.length/10)===0?ddmm(x):''}</span>`).join('')}</div>`:`<p class="note">Hoje: ${nf(t.visitantes)} pessoas em ${nf(t.visitas)} visitas.</p>`}</div>
+ <div class="vbox"><h3>Caminho até o pedido</h3><div class="vfun"><div><b>${nf(f.entraram)}</b><span>entraram</span></div><div><b>${nf(f.abriram)}</b><span>abriram uma carta · ${pct(f.abriram,f.entraram)}</span></div><div><b>${nf(f.carrinho)}</b><span>puseram no carrinho · ${pct(f.carrinho,f.entraram)}</span></div><div><b>${nf(f.compraram)}</b><span>fizeram pedido · ${pct(f.compraram,f.entraram)}</span></div></div></div>
+ <div class="vgrid">
+  <div class="vbox"><h3>De onde vieram</h3>${(d.origens||[]).map(o=>`<div class="vrow"><div>${esc(o.src||'Direto')}<div class="vbar" style="width:${o.visitas/mo*100}%"></div></div><div class="vnum"><b>${nf(o.visitas)}</b> visitas${o.compraram?` · ${o.compraram} pedido${o.compraram>1?'s':''}`:''}</div></div>`).join('')||'<p class="note">Sem visitas no período.</p>'}
+   <p class="note">"Direto" inclui quem abriu o link pelo WhatsApp sem link marcado. Use os links marcados abaixo para separar.</p></div>
+  <div class="vbox"><h3>Aparelho</h3>${(d.aparelhos||[]).map(a=>`<div class="vrow"><div>${esc(a.dev)}</div><div class="vnum"><b>${nf(a.visitantes)}</b> pessoas</div></div>`).join('')||'<p class="note">—</p>'}</div>
+ </div>
+ <div class="vgrid">
+  <div class="vbox"><h3>Cartas mais vistas</h3>${cs.slice(0,25).map(c=>`<div class="vcard"><img src="${esc(c.it.img||'')}" alt="" loading="lazy"><div><b>${esc(c.it.n)}</b> <span class="note">${esc(c.it.num||'')} ${esc(c.it.l||'')}</span><br><span class="note">${brl(c.it.p)} · ${c.it.q} em estoque</span></div><div class="vnum"><b>${nf(c.vistas)}</b> vistas<br>${nf(c.carrinho)} carrinho · ${nf(c.pedidos)} pedido</div></div>`).join('')||'<p class="note">Ninguém abriu cartas no período.</p>'}
+   <p class="note">Muita vista e pouco carrinho pode indicar preço alto.</p></div>
+  <div class="vbox"><h3>O que buscaram</h3>${buscas.slice(0,25).map(b=>`<div class="vrow"><div>${esc(b.q)}${!b.menor?' <span class="note">· não achou nada</span>':''}</div><div class="vnum"><b>${nf(b.vezes)}</b>×</div></div>`).join('')||'<p class="note">Nenhuma busca no período.</p>'}
+   ${sem.length?`<p class="note"><b>${sem.length}</b> busca${sem.length>1?'s':''} sem resultado: são cartas que o pessoal procura e você não tem.</p>`:''}</div>
+ </div>`}
+$('#visD').onchange=loadVis;$('#visR').onclick=loadVis;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);toast('Link copiado: '+b.dataset.cp)}catch(x){prompt('Copie o link:',b.dataset.cp)}});
+
+/* ---------- Procuras ("Pedir uma carta" da loja) ---------- */
+let PRC=[];const PST={novo:'Novo',procurando:'Procurando',encontrei:'Encontrei',avisado:'Cliente avisado',descartado:'Descartado'};
+const normC=v=>String(v||'').toUpperCase().replace(/MEP|\s/g,'').split('/').map(x=>x.replace(/^0+(?=\w)/,'')).join('/');
+function temEst(p){const cn=normC(p.codigo),nm=String(p.carta||'').toLowerCase().split(/\s+/)[0];return ITEMS.filter(i=>{if(!(i.q>0)||!String(i.n).toLowerCase().includes(nm))return false;const ci=normC(i.num);return ci===cn||(!cn.includes('/')&&ci.split('/')[0]===cn)})}
+async function loadPrc(){try{const d=await api('/api/admin/procuras');PRC=d.procuras||[];if(d.semBanco)$('#prcL').innerHTML='<p class="msg">O banco ainda não está ligado ao site.</p>'}catch(e){$('#prcL').innerHTML=`<p class="msg">${esc(e.message)}</p>`;return}prcBadge();drawPrc()}
+function prcBadge(){const n=PRC.filter(p=>p.status==='novo').length;$('#prcN').hidden=!n;$('#prcN').textContent=n}
+function drawPrc(){const t=$('#prcQ').value.trim().toLowerCase(),s=$('#prcS').value;
+ const L=PRC.filter(p=>(s==='abertos'?['novo','procurando','encontrei'].includes(p.status):!s||p.status===s)&&(!t||[p.carta,p.codigo,p.nome,p.whats,p.obs].join(' ').toLowerCase().includes(t)));
+ $('#prcL').innerHTML=L.map(p=>{const tem=temEst(p),w='55'+p.whats,msg=encodeURIComponent(`Olá, ${p.nome}! Aqui é do Cartas do Gabriel. Sobre a carta que você pediu (${p.carta} ${p.codigo}${p.idioma&&p.idioma!=='Qualquer'?' '+p.idioma:''}): `);
+  return `<div class="prow"><div><h4>${esc(p.carta)} <span class="note">${esc(p.codigo)}${p.idioma?' · '+esc(p.idioma):''}</span>${tem.length?`<span class="ptem">Tem no estoque: ${tem.map(i=>esc(i.l)+' '+brl(i.p)).join(', ')}</span>`:''}</h4>
+  <div class="sm">${esc(p.nome)} · (${esc(p.whats.slice(0,2))}) ${esc(p.whats.slice(2))} · ${new Date(p.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</div>${p.obs?`<div class="sm">“${esc(p.obs)}”</div>`:''}
+  <label class="sm" style="display:block;margin-top:8px">Anotação<input data-pnota="${p.id}" value="${esc(p.nota||'')}" maxlength="300" placeholder="Ex.: achei na Liga por R$ 20"></label></div>
+  <div class="ac"><select data-pst="${p.id}">${Object.entries(PST).map(([k,v])=>`<option value="${k}" ${p.status===k?'selected':''}>${v}</option>`).join('')}</select><a class="btn s sm" href="https://wa.me/${w}?text=${msg}" target="_blank" rel="noopener">Chamar no WhatsApp</a><button class="btn d sm" type="button" data-pdel="${p.id}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhum pedido de carta por aqui.</p>'}
+$('#prcQ').oninput=drawPrc;$('#prcS').onchange=drawPrc;$('#prcR').onclick=loadPrc;
+$('#prcLink').onclick=async()=>{const u=location.origin+'/#pedir';try{await navigator.clipboard.writeText(u);toast('Link copiado: '+u)}catch(e){prompt('Copie o link:',u)}};
+$('#prcL').addEventListener('change',async e=>{const s=e.target.closest('[data-pst]'),n=e.target.closest('[data-pnota]');const id=+(s?s.dataset.pst:n?n.dataset.pnota:0);if(!id)return;
+ const body=s?{id,status:s.value}:{id,nota:n.value};try{await api('/api/admin/procuras',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const p=PRC.find(x=>x.id===id);Object.assign(p,s?{status:s.value}:{nota:n.value});prcBadge();toast('Salvo')}catch(x){toast(x.message)}});
+$('#prcL').addEventListener('click',async e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Excluir este pedido de carta?'))return;try{await api('/api/admin/procuras?id='+b.dataset.pdel,{method:'DELETE'});PRC=PRC.filter(p=>p.id!==+b.dataset.pdel);prcBadge();drawPrc()}catch(x){toast(x.message)}});
+
 /* ---------- Novidades: aparece no máximo 3 vezes; o sininho reabre quando quiser ---------- */
-const NV_VER='2026-12-05',NV_MAX=3,NV_KEY='nv:'+NV_VER;
+const NV_VER='2026-12-07',NV_MAX=3,NV_KEY='nv:'+NV_VER;
 const NOVIDADES=[
+ ['Visitas e Procuras','Nova aba Visitas: quantas pessoas entraram, de onde vieram, cartas mais vistas e o que buscaram. Nova aba Procuras: clientes pedem pela loja a carta que procuram (nome e código).'],
  ['Entradas de estoque com custo e margem','Nova aba "Entradas": registre o que chegou e quanto custou. O painel soma ao estoque, calcula o custo médio, a margem e sugere o preço para a margem que você quiser.'],
  ['Avisos sem repetição','Este quadro aparece no máximo 3 vezes. Depois, as novidades ficam no sininho no topo do painel.'],
  ['PDF do pedido sempre atualizado','O PDF busca a versão mais recente do pedido, com as cartas adicionadas depois. Botão "PDF" também nas listas de pedidos.'],
