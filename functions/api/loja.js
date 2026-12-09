@@ -8,6 +8,8 @@ export async function onRequestGet({ env, request }) {
   // custo (cu) é só para o painel: nunca vai para a vitrine pública
   if (!todos) items = items.map(i => { if (i.cu === undefined) return i; const { cu, ...r } = i; return r });
   const pub = { ...cfg }; delete pub.cupons;
-  pub.temCupom = (cfg.cupons || []).some(c => c.ativo !== false);
+  const K = cfg.cadastro || {};
+  pub.cadastro = K.ativo ? { ativo: true, pct: K.pct, minimo: K.minimo, validadeDias: K.validadeDias, segundos: K.segundos, titulo: K.titulo, texto: K.texto } : { ativo: false };
+  pub.temCupom = (cfg.cupons || []).some(c => c.ativo !== false) || !!K.ativo;
   return J({ items, cfg: pub, kv: !!env.ESTOQUE });
 }

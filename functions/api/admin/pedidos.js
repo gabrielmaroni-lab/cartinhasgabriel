@@ -1,4 +1,5 @@
 import { J, need, listPedidos, getPedido, savePedido, baixarEstoque, devolverEstoque, loadItems, saveItems, readCfg, reservas, normTel, normCpf, upsertCliente } from "../../_lib/core.js";
+import { liberarCupomCadastro } from "../../_lib/cadastro.js";
 const STATUS = ["aguardando", "pago", "preparacao", "enviado", "entregue", "cancelado", "recusado", "devolvido"];
 export async function onRequestGet({ request, env }) {
   const [s, err] = await need(request, env); if (err) return err;
@@ -13,7 +14,7 @@ export async function onRequestPut({ request, env }) {
   if (b.status) {
     if (!STATUS.includes(b.status)) return J({ erro: "Status inválido" }, 400);
     if (["pago", "preparacao", "enviado", "entregue"].includes(b.status)) await baixarEstoque(env, request, o);
-    if (["cancelado", "recusado", "devolvido"].includes(b.status)) await devolverEstoque(env, request, o);
+    if (["cancelado", "recusado", "devolvido"].includes(b.status)) { await devolverEstoque(env, request, o); if (o.cupomCadastro) try { await liberarCupomCadastro(env, o.cupom, o.id) } catch (e) { } }
     o.status = b.status; o.historico.push({ em: new Date().toISOString(), status: b.status, por: s.usuario });
   }
   let novosAdd = null;

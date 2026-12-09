@@ -8,7 +8,9 @@ export async function getDB(env) {
       env.DB.prepare("CREATE TABLE IF NOT EXISTS ev (id INTEGER PRIMARY KEY AUTOINCREMENT, em INTEGER NOT NULL, dia TEXT NOT NULL, vid TEXT, sid TEXT, t TEXT NOT NULL, card TEXT, q TEXT, n INTEGER, src TEXT, dev TEXT)"),
       env.DB.prepare("CREATE INDEX IF NOT EXISTS ev_dia ON ev(dia, t)"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS procura (id INTEGER PRIMARY KEY AUTOINCREMENT, em TEXT NOT NULL, nome TEXT, whats TEXT, carta TEXT NOT NULL, codigo TEXT NOT NULL, idioma TEXT, obs TEXT, status TEXT DEFAULT 'novo', nota TEXT)"),
-      env.DB.prepare("CREATE TABLE IF NOT EXISTS lim (k TEXT PRIMARY KEY, n INTEGER NOT NULL)")
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS lim (k TEXT PRIMARY KEY, n INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS cadastro (id INTEGER PRIMARY KEY AUTOINCREMENT, em TEXT NOT NULL, nome TEXT NOT NULL, telefone TEXT NOT NULL UNIQUE, email TEXT NOT NULL, codigo TEXT NOT NULL UNIQUE, pct REAL NOT NULL, minimo REAL DEFAULT 0, validade TEXT, usado_em TEXT, pedido TEXT, origem TEXT, aceite INTEGER DEFAULT 1)"),
+      env.DB.prepare("CREATE INDEX IF NOT EXISTS cadastro_email ON cadastro(email)")
     ]);
     pronto = true;
   }

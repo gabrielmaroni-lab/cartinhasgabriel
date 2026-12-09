@@ -1,4 +1,5 @@
 import { J, readCfg, readSec, loadItems, cotarFrete, aplicarCupom, pixPayload, savePedido, reservas, comReservas, upsertCliente } from "../_lib/core.js";
+import { cupomCadastro, usarCupomCadastro } from "../_lib/cadastro.js";
 const s = (v, n = 200) => String(v || "").trim().slice(0, n);
 const brl = v => "R$ " + v.toFixed(2).replace(".", ",");
 export async function onRequestPost({ request, env }) {
@@ -32,7 +33,9 @@ export async function onRequestPost({ request, env }) {
     entrega = { tipo: "retirada", ponto: r.nome, endereco: r.endereco };
   }
   // 3. Cupom
-  const cp = aplicarCupom(cfg, s(b.cupom, 40), subtotal); if (cp.erro) return J({ erro: cp.erro }, 400);
+  let cp = aplicarCupom(cfg, s(b.cupom, 40), subtotal);
+  if (cp.erro === "Cupom inválido") cp = (await cupomCadastro(env, request, s(b.cupom, 40), subtotal, b.telefone, true)) || cp;
+  if (cp.erro) return J({ erro: cp.erro }, 400);
   const total = Math.round((subtotal - cp.desconto + frete) * 100) / 100;
   // 4. Pagamento
   const pg = cfg.pagamentos, metodo = b.pagamento;
@@ -61,6 +64,8 @@ export async function onRequestPost({ request, env }) {
     if (!r.ok || !dj.init_point) return J({ erro: "Mercado Pago recusou o pedido. Tente outra forma de pagamento." }, 502);
     out.mp = dj.init_point; o.mpPref = dj.id;
   }
+  // cupom do cadastro: uso único, marcado antes de gravar o pedido
+  if (cp.pessoal) { if (!(await usarCupomCadastro(env, cp.codigo, id))) return J({ erro: "Este cupom acabou de ser usado em outro pedido." }, 409); o.cupomCadastro = true }
   await savePedido(env, o);
   try { const E = o.entrega || {}; await upsertCliente(env, { nome, telefone: o.cliente.telefone, cpf: E.cpf, cep: E.cep, rua: E.rua, comp: E.comp, bairro: E.bairro, cidade: E.cidade }) } catch (e) { }
   return J(out);
