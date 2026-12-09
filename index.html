@@ -494,8 +494,8 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
  </form>
  <div id="cadOkV" hidden>
   <h2 id="cadOkH">Pronto!</h2>
-  <p class="prcI">Seu cupom de desconto:</p>
-  <div class="cadC"><span id="cadCod"></span><button class="pbtn sm" type="button" id="cadCp">Copiar</button></div>
+  <p class="prcI" id="cadOkP">Seu cupom de desconto:</p>
+  <div class="cadC" id="cadOkC"><span id="cadCod"></span><button class="pbtn sm" type="button" id="cadCp">Copiar</button></div>
   <p class="cadR" id="cadOkR"></p>
   <button class="pbtn" type="button" id="cadVer">Ver as cartas</button>
  </div>
@@ -1230,40 +1230,53 @@ TK.q=[];
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')TK.flush()});addEventListener('pagehide',()=>TK.flush());
  setTimeout(()=>TK('view'),1200);
 })();
-/* ---------- Cadastre-se e ganhe X% (nome, WhatsApp e e-mail) ---------- */
+/* ---------- Cadastro de visitantes (nome, WhatsApp e e-mail); com cupom só se ligado no painel ---------- */
 let CADT=null;
 const lsG=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const cadK=()=>(CFG&&CFG.cadastro)||{};
+const cadCom=()=>!!cadK().cupom;
 const cadPct=()=>Number(cadK().pct)||5;
-const cadTx=(t,pad)=>String(t||pad||'').replace(/\{pct\}/g,cadPct());
+const CADP={sim:{t:'Ganhe {pct}% de desconto',p:'Cadastre-se e receba um cupom de {pct}% para usar na sua próxima compra.',b:'Quero meu cupom',ok:'Receber meu cupom',env:'Gerando seu cupom...'},
+ nao:{t:'Fique por dentro das ofertas',p:'Cadastre-se e receba em primeira mão as novidades e promoções da loja.',b:'Quero me cadastrar',ok:'Cadastrar',env:'Cadastrando...'}};
+const cadP=()=>CADP[cadCom()?'sim':'nao'];
+// texto do painel; vazio (ou falando de % quando não há cupom) usa o automático
+const cadTx=(t,pad)=>{t=String(t||'').trim();if(!t||(!cadCom()&&/\{pct\}/.test(t)))t=pad;return t.replace(/\{pct\}/g,cadPct())};
+const cadTit=()=>cadTx(cadK().titulo,cadP().t),cadTex=()=>cadTx(cadK().texto,cadP().p);
+// já resolvido: com cupom, quem já tem o cupom; sem cupom, quem já se cadastrou
+const cadOk=()=>cadCom()?lsG('cadCupom'):(lsG('cadFeito')||lsG('cadCupom'));
 const cadFechado=()=>{const t=Number(lsG('cadFechado'))||0;return Date.now()-t<7*864e5};
 const fmtW=d=>d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;
-function cadRegras(c){const K=c||cadK(),m=Number(K.minimo)||0,dias=Number(K.validadeDias)||0;
+function cadRegras(c){if(!cadCom()&&!(c&&c.codigo))return 'Usamos seus dados só para falar com você sobre a loja. Para sair da lista, é só pedir no WhatsApp.';
+ const K=c||cadK(),m=Number(K.minimo)||0,dias=Number(K.validadeDias)||0;
  return `Cupom pessoal de uso único, para usar com o WhatsApp do cadastro${c&&c.validadeBR?' até '+c.validadeBR:dias?', válido por '+dias+' dias':''}${m>0?', em compras a partir de '+brl(m):''}.`}
-function cadIni(){const K=cadK(),ok=lsG('cadCupom'),on=!!K.ativo&&!ADM;
- $('#cadS').hidden=!on;$('#cupCad').hidden=!on||!!ok;if(!on){clearTimeout(CADT);$('#cadT').hidden=true;return}
+function cadIni(){const K=cadK(),com=cadCom(),cup=lsG('cadCupom'),ok=cadOk(),on=!!K.ativo&&!ADM;
+ $('#cadS').hidden=!on||(!com&&!!ok);$('#cupCad').hidden=!on||!com||!!cup;if(!on){clearTimeout(CADT);$('#cadT').hidden=true;return}
  $('#cupCad').querySelector('button').textContent=`Cadastre-se e ganhe ${cadPct()}%`;
- $('#cadST').textContent=ok?`Seu cupom de ${ok.pct}%: ${ok.codigo}`:cadTx(K.titulo,`Ganhe ${cadPct()}% de desconto`);
- $('#cadSP').textContent=ok?`Use no carrinho, com o WhatsApp do cadastro${ok.validadeBR?' (válido até '+ok.validadeBR+')':''}.`:cadTx(K.texto);
- $('#cadSB').textContent=ok?'Copiar cupom':'Quero meu cupom';
- clearTimeout(CADT);if(!ok&&!cadFechado()){const sg=Number(K.segundos);CADT=setTimeout(cadConvite,(sg>=0?sg:15)*1000)}}
-function cadConvite(){if(ADM||lsG('cadCupom')||!cadK().ativo)return;
+ const temCup=com&&cup;
+ $('#cadST').textContent=temCup?`Seu cupom de ${cup.pct}%: ${cup.codigo}`:cadTit();
+ $('#cadSP').textContent=temCup?`Use no carrinho, com o WhatsApp do cadastro${cup.validadeBR?' (válido até '+cup.validadeBR+')':''}.`:cadTex();
+ $('#cadSB').textContent=temCup?'Copiar cupom':cadP().b;$('#cadT [data-cad]').textContent=cadP().b;
+ clearTimeout(CADT);if(!ok&&!cadFechado()){const sg=Number(K.segundos);CADT=setTimeout(cadConvite,(sg>=0?sg:15)*1000)}else $('#cadT').hidden=true}
+function cadConvite(){if(ADM||cadOk()||!cadK().ativo)return;
  if(!$('#prc').hidden||!$('#cad').hidden||!$('#pv').hidden||!$('#res').hidden||!$('#drawer').hidden){CADT=setTimeout(cadConvite,10000);return}
- const K=cadK();$('#cadTT').textContent=cadTx(K.titulo,`Ganhe ${cadPct()}% de desconto`);$('#cadTP').textContent=cadTx(K.texto);$('#cadT').hidden=false}
+ $('#cadTT').textContent=cadTit();$('#cadTP').textContent=cadTex();$('#cadT [data-cad]').textContent=cadP().b;$('#cadT').hidden=false}
 function cadFecharConvite(){$('#cadT').hidden=true;lsS('cadFechado',Date.now());clearTimeout(CADT)}
 $('#cadTX').onclick=cadFecharConvite;
-function cadMostrarOk(c){$('#cadF').hidden=true;$('#cadOkV').hidden=false;$('#cadOkH').textContent=c.nome?`Pronto, ${String(c.nome).split(' ')[0]}!`:'Pronto!';
- $('#cadCod').textContent=c.codigo;$('#cadOkR').textContent=`${c.pct}% de desconto. `+cadRegras(c)+(c.ja?' (Você já tinha se cadastrado.)':'');$('#cadCp').textContent='Copiar'}
-function cadAbrir(origem){const K=cadK(),ok=lsG('cadCupom');$('#cadT').hidden=true;clearTimeout(CADT);
+function cadMostrarOk(c){const cup=!!c.codigo;$('#cadF').hidden=true;$('#cadOkV').hidden=false;
+ const pn=c.nome?String(c.nome).split(' ')[0]:'';$('#cadOkH').textContent=pn?`Pronto, ${pn}!`:'Pronto!';
+ $('#cadOkP').textContent=cup?'Seu cupom de desconto:':(c.ja?'Você já estava cadastrado.':'Cadastro feito.')+' Você vai receber as novidades e ofertas da loja pelo WhatsApp e por e-mail.';
+ $('#cadOkC').hidden=!cup;$('#cadCod').textContent=cup?c.codigo:'';$('#cadCp').textContent='Copiar';
+ $('#cadOkR').textContent=cup?`${c.pct}% de desconto. `+cadRegras(c)+(c.ja?' (Você já tinha se cadastrado.)':''):cadRegras(c)}
+function cadAbrir(){const ok=cadOk();$('#cadT').hidden=true;clearTimeout(CADT);
  if(ok)cadMostrarOk(ok);else{$('#cadF').hidden=false;$('#cadOkV').hidden=true;
-  $('#cadH').textContent=cadTx(K.titulo,`Ganhe ${cadPct()}% de desconto`);$('#cadI').textContent=cadTx(K.texto)+' Preencha os três campos.';$('#cadR').textContent=cadRegras();
-  const r=lsG('cadRasc')||{};$('#cdNo').value=$('#cdNo').value||r.nome||$('#nome').value||'';$('#cdW').value=$('#cdW').value||r.tel||$('#tel').value||'';$('#cdE').value=$('#cdE').value||r.email||'';$('#cdA').checked=$('#cdA').checked||!!r.aceite;
+  $('#cadH').textContent=cadTit();$('#cadI').textContent=cadTex()+' Preencha os três campos.';$('#cadR').textContent=cadRegras();$('#cdOk').textContent=cadP().ok;
+  const r=lsG('cadRasc')||lsG('cadFeito')||{};$('#cdNo').value=$('#cdNo').value||r.nome||$('#nome').value||'';$('#cdW').value=$('#cdW').value||(r.tel?fmtW(digits(r.tel)):'')||$('#tel').value||'';$('#cdE').value=$('#cdE').value||r.email||'';$('#cdA').checked=$('#cdA').checked||!!r.aceite;
   $('#cdErr').hidden=true}
- $('#cad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=ok?$('#cadCp'):[$('#cdNo'),$('#cdW'),$('#cdE')].find(x=>!x.value.trim())||$('#cdOk');f.focus()},50)}
-function cadFechar(){$('#cad').hidden=true;if($('#drawer').hidden)document.body.style.overflow='';if(!lsG('cadCupom'))lsS('cadFechado',Date.now())}
+ $('#cad').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=ok?(ok.codigo?$('#cadCp'):$('#cadVer')):[$('#cdNo'),$('#cdW'),$('#cdE')].find(x=>!x.value.trim())||$('#cdOk');f.focus()},50)}
+function cadFechar(){$('#cad').hidden=true;if($('#drawer').hidden)document.body.style.overflow='';if(!cadOk())lsS('cadFechado',Date.now())}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;e.preventDefault();
- const ok=lsG('cadCupom');if(ok&&b.dataset.cad==='secao'){cadCopiar(ok.codigo,b);return}cadAbrir(b.dataset.cad)});
+ const cup=lsG('cadCupom');if(cadCom()&&cup&&b.dataset.cad==='secao'){cadCopiar(cup.codigo,b);return}cadAbrir()});
 $('#cadX').onclick=cadFechar;$('#cad').addEventListener('click',e=>{if(e.target.id==='cad')cadFechar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cad').hidden)cadFechar()});
 async function cadCopiar(cod,b){try{await navigator.clipboard.writeText(cod)}catch(e){const t=document.createElement('textarea');t.value=cod;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove()}if(b){const o=b.textContent;b.textContent='Copiado ✓';setTimeout(()=>{b.textContent=o},1800)}}
@@ -1281,18 +1294,19 @@ $('#cadF').onsubmit=async e=>{e.preventDefault();const E=$('#cdErr'),v=id=>$('#'
  if(v('cdNo').length<2)return err('Escreva seu nome.','cdNo');
  const w=digits(v('cdW'));if(w.length<10||w.length>11)return err('Escreva seu WhatsApp com DDD.','cdW');
  if(!EMAIL_RE.test(v('cdE')))return err('Escreva um e-mail válido.','cdE');
- if(!$('#cdA').checked)return err('Marque a caixinha para receber o cupom e as ofertas.','cdA');
- const b=$('#cdOk');if(b.disabled)return;b.disabled=true;b.textContent='Gerando seu cupom...';
+ if(!$('#cdA').checked)return err(cadCom()?'Marque a caixinha para receber o cupom e as ofertas.':'Marque a caixinha para receber as ofertas.','cdA');
+ const b=$('#cdOk');if(b.disabled)return;b.disabled=true;b.textContent=cadP().env;
  let origem='';try{origem=(sessionStorage.getItem('o')||(document.referrer?new URL(document.referrer).hostname:'')||'').slice(0,40)}catch(x){}
  try{const r=await fetch('/api/cadastro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:v('cdNo'),telefone:w,email:v('cdE'),aceite:true,site:$('#cdHp').value,origem})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){const c={nome:'cdNo',telefone:'cdW',email:'cdE',aceite:'cdA'}[d.campo];throw Object.assign(new Error(d.erro||'Não consegui fazer o cadastro agora. Tente de novo.'),{c})}
   if(d.robo)return;
-  const c={codigo:d.codigo,pct:d.pct,minimo:d.minimo,validadeBR:d.validadeBR,tel:w,nome:v('cdNo'),ja:d.ja};
-  lsS('cadCupom',c);lsS('cadRasc',null);
+  const feito={nome:v('cdNo'),tel:w,email:v('cdE').toLowerCase()};lsS('cadFeito',feito);lsS('cadRasc',null);
+  let c={...feito,ja:d.ja};
+  if(d.cupom&&d.codigo){c={...c,codigo:d.codigo,pct:d.pct,minimo:d.minimo,validadeBR:d.validadeBR};lsS('cadCupom',c)}
   if(!$('#nome').value)$('#nome').value=c.nome;if(!$('#tel').value)$('#tel').value=fmtW(w);
-  cadMostrarOk(c);cadIni();$('#cadCp').focus();
- }catch(x){err(x.message,x.c)}finally{b.disabled=false;b.textContent='Receber meu cupom'}};
+  cadMostrarOk(c);cadIni();(c.codigo?$('#cadCp'):$('#cadVer')).focus();
+ }catch(x){err(x.message,x.c)}finally{b.disabled=false;b.textContent=cadP().ok}};
 // no carrinho: coloca o cupom do cadastro e o WhatsApp, e aplica
 function cadNoCarrinho(){const ok=lsG('cadCupom');if(!ok||ADM||$('#cupBox').hidden)return;
  if(!$('#nome').value&&ok.nome)$('#nome').value=ok.nome;if(!$('#tel').value&&ok.tel)$('#tel').value=fmtW(ok.tel);
@@ -1537,7 +1551,7 @@ label,.ol{font-family:var(--body)!important;font-weight:600!important}
 .prcb .cadA input{flex:0 0 22px;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:#c9a7ff}
 .prcb .cadA input[aria-invalid=true]{outline:2px solid #ff6b7a;outline-offset:2px}
 .cadR{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45}
-.cadC{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 18px;border:1px dashed #c9a7ff;border-radius:14px;background:rgba(201,167,255,.08)}
+.cadC[hidden]{display:none}.cadC{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 18px;border:1px dashed #c9a7ff;border-radius:14px;background:rgba(201,167,255,.08)}
 .cadC span{font:700 24px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#e8d8ff;word-break:break-all}.cadC .pbtn.sm{margin:0}
 .cupCad{display:block;margin-top:6px}
 .lnk{background:none;border:0;padding:0;color:#c9a7ff;font:inherit;text-decoration:underline;cursor:pointer;min-height:24px}.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}

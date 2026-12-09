@@ -89,8 +89,9 @@ export const DEF_CFG = {
   envio: { ativo: true, provedor: "superfrete", cepOrigem: "69033120", pacote: { altura: 2, largura: 11, comprimento: 16, peso: 0.1 }, email: "", fixos: [{ nome: "Envio padrão", preco: 25, prazo: "7 a 12" }] },
   pagamentos: { whatsapp: { ativo: true }, pix: { ativo: false, chave: "", nome: "", cidade: "" }, mp: { ativo: false } },
   cupons: [],
-  // "Cadastre-se e ganhe X%": convite na loja + cupom pessoal de uso único (ligado ao WhatsApp)
-  cadastro: { ativo: false, pct: 5, minimo: 0, validadeDias: 30, segundos: 15, titulo: "Ganhe {pct}% de desconto", texto: "Cadastre-se e receba um cupom de {pct}% para usar na sua próxima compra." },
+  // Convite para o visitante se cadastrar (nome, WhatsApp, e-mail). Com "cupom" ligado, ganha um cupom pessoal de uso único.
+  // Título e texto vazios = texto automático (com ou sem cupom).
+  cadastro: { ativo: false, cupom: false, pct: 5, minimo: 0, validadeDias: 30, segundos: 15, titulo: "", texto: "" },
   totais: { "Pikachus 30 anos": 30 }
 };
 export async function readCfg(env) {

@@ -9,7 +9,7 @@ export async function onRequestGet({ env, request }) {
   if (!todos) items = items.map(i => { if (i.cu === undefined) return i; const { cu, ...r } = i; return r });
   const pub = { ...cfg }; delete pub.cupons;
   const K = cfg.cadastro || {};
-  pub.cadastro = K.ativo ? { ativo: true, pct: K.pct, minimo: K.minimo, validadeDias: K.validadeDias, segundos: K.segundos, titulo: K.titulo, texto: K.texto } : { ativo: false };
-  pub.temCupom = (cfg.cupons || []).some(c => c.ativo !== false) || !!K.ativo;
+  pub.cadastro = K.ativo ? { ativo: true, cupom: !!K.cupom, pct: K.pct, minimo: K.minimo, validadeDias: K.validadeDias, segundos: K.segundos, titulo: K.titulo, texto: K.texto } : { ativo: false };
+  pub.temCupom = (cfg.cupons || []).some(c => c.ativo !== false) || !!(K.ativo && K.cupom);
   return J({ items, cfg: pub, kv: !!env.ESTOQUE });
 }
