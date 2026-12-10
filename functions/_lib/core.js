@@ -91,7 +91,7 @@ export const DEF_CFG = {
   cupons: [],
   // Convite para o visitante se cadastrar (nome, WhatsApp, e-mail). Com "cupom" ligado, ganha um cupom pessoal de uso único.
   // Título e texto vazios = texto automático (com ou sem cupom).
-  cadastro: { ativo: false, cupom: false, pct: 5, minimo: 0, validadeDias: 30, segundos: 15, titulo: "", texto: "" },
+  cadastro: { v: 2, ativo: true, cupom: false, pct: 5, minimo: 0, validadeDias: 30, segundos: 15, titulo: "", texto: "" },
   totais: { "Pikachus 30 anos": 30 }
 };
 export async function readCfg(env) {
@@ -101,7 +101,10 @@ export async function readCfg(env) {
   for (const k of ["loja", "envio", "pagamentos"]) o[k] = { ...DEF_CFG[k], ...(c[k] || {}) };
   o.envio.pacote = { ...DEF_CFG.envio.pacote, ...((c.envio || {}).pacote || {}) };
   for (const k of ["whatsapp", "pix", "mp"]) o.pagamentos[k] = { ...DEF_CFG.pagamentos[k], ...(((c.pagamentos || {})[k]) || {}) };
-  o.cadastro = { ...DEF_CFG.cadastro, ...(c.cadastro || {}) };
+  const kc = c.cadastro || {};
+  o.cadastro = { ...DEF_CFG.cadastro, ...kc };
+  // v2: o convite (sem cupom) vem ligado; configurações salvas antes disso passam a valer ligado
+  if (!(Number(kc.v) >= 2)) { o.cadastro.ativo = true; o.cadastro.cupom = false; o.cadastro.v = 2 }
   return o;
 }
 export async function readSec(env) {
