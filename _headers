@@ -1,0 +1,4 @@
+/img/c/*
+  Cache-Control: public, max-age=31536000, immutable
+/fotos/*
+  Cache-Control: public, max-age=604800

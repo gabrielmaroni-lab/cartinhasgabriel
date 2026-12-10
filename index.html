@@ -270,7 +270,7 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
 @media (prefers-reduced-motion:reduce){.track{animation:none}}
 
 .brand{display:flex!important;align-items:center!important;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-block:14px!important}
-.logo{font:900 italic clamp(22px,3vw,32px)/1 var(--display);letter-spacing:-.01em;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.logo{margin:0;font:900 italic clamp(22px,3vw,32px)/1 var(--display);letter-spacing:-.01em;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
 .slider{position:relative;height:clamp(300px,42vw,460px);overflow:hidden;background:#0c0a0f}
 .slides{position:absolute;inset:0}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(22px,4vw,44px) 16px 0;overflow:hidden}
@@ -405,7 +405,7 @@ footer{color:var(--muted);font-size:12px;font-weight:700;padding-block:20px 140p
 
 <div id="aviso" class="aviso" hidden></div>
 <div class="wrap brand" role="banner">
-    <b class="logo" id="logo">Cartas do Gabriel</b>
+    <h1 class="logo" id="logo">Cartas do Gabriel</h1>
     <div class="facts">
       <span class="fact" id="fact1"><b>Pix</b> único pagamento</span>
       <span class="fact" id="fact2">Retirada em Manaus ou Correios</span>
@@ -706,6 +706,7 @@ function change(id,d){
 }
 let PVI=null,PVK=0;
 const fotosOf=i=>(i.fotos&&i.fotos.length)?i.fotos:[i.img];
+const slugC=i=>(String(i.id)+'-'+[i.n,i.num,i.l,i.v].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' e ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)).replace(/-+$/,'');
 function openPV(id){const i=byId[id];if(!i)return;TK('card',{c:String(i.id)});PVI=i;PVK=0;drawPV();$('#pv').hidden=false;document.body.style.overflow='hidden'}
 function closePV(){$('#pv').hidden=true;document.body.style.overflow='';PVI=null}
 function drawPV(){const i=PVI,F=fotosOf(i);
@@ -717,7 +718,7 @@ function drawPV(){const i=PVI,F=fotosOf(i);
  <h2 id="pvT">${i.n}</h2>
  ${isP(i)?`${i.desc?`<p class="pdesc">${esc(i.desc).replace(/\n/g,'<br>')}</p>`:''}<dl><dt>Categoria</dt><dd>${esc(i.g)}</dd>${i.marca?`<dt>Marca</dt><dd>${esc(i.marca)}</dd>`:''}<dt>Condição</dt><dd>${i.c==='novo'||!i.c?'Novo / lacrado':i.c==='usado'?'Usado':esc(i.c)}</dd><dt>Disponível</dt><dd>${i.q} ${i.q>1?'unidades':'unidade'}</dd></dl>`:`<dl><dt>Coleção</dt><dd>${colOf(i)||i.g}</dd><dt>Número</dt><dd>${i.g==='Energias'?'Básica':i.num}</dd>${i.r?`<dt>Raridade</dt><dd>${esc(i.r)}</dd>`:''}${i.v?`<dt>Acabamento</dt><dd>${esc(i.v)}</dd>`:''}<dt>Idioma</dt><dd>${i.l}</dd><dt>Estado</dt><dd>${i.c} – ${CONDN[i.c]||''}</dd><dt>Disponível</dt><dd>${i.q} ${i.q>1?'unidades':'unidade'}</dd></dl>`}
  <div class="pp3">${i.o?`<s>${brl(i.o)}</s>`:''}<b>${brl(i.p)}</b>${i.o?`<span class="off" style="position:static">-${Math.round((1-i.p/i.o)*100)}%</span>`:''}</div>
- <div class="c" id="pvC">${ctl(i)}</div></div>`;
+ <div class="c" id="pvC">${ctl(i)}</div><a class="pvlink" href="/carta/${slugC(i)}">Abrir a página desta carta</a></div>`;
  $('#pvClose').onclick=closePV;
  const m=$('#pvm');m.onclick=e=>{if(e.target.closest('button'))return;const r=m.getBoundingClientRect();m.style.setProperty('--zx',((e.clientX-r.left)/r.width*100)+'%');m.style.setProperty('--zy',((e.clientY-r.top)/r.height*100)+'%');m.classList.toggle('zoomed')};
 }
@@ -789,7 +790,7 @@ function applyCfg(){
   CFG=Object.assign({},DEF_CFG,CFG||{});GROUPS=(CFG.grupos&&CFG.grupos.length)?CFG.grupos:DEF_CFG.grupos;
   SLIDES=(CFG.slides||[]).filter(d=>d.ativo!==false).map(d=>({...d,c:d.c||'#e2b6ff',f:slideF(d),go:slideGo(d)}));
   const rich=t=>esc(t).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>');
-  const LN=(CFG.loja&&typeof CFG.loja==='object')?CFG.loja.nome:CFG.loja;document.title=LN||'Loja';const LG=CFG.logo||{};
+  const LN=(CFG.loja&&typeof CFG.loja==='object')?CFG.loja.nome:CFG.loja;if(!document.querySelector('link[rel=canonical]'))document.title=LN||'Loja';const LG=CFG.logo||{};
   if(LG.img){$('#logo').className='logo'+(LG.modo==='ambos'?' both':'');$('#logo').innerHTML=`<img src="${esc(LG.img)}" alt="${esc(LN||'Loja')}">${LG.modo==='ambos'?`<span class="lt">${esc(LN||'')}</span>`:''}`}else $('#logo').textContent=LN||'Loja';
   if(LG.icone||LG.img){let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=LG.icone||LG.img}
   $('#fact1').innerHTML=rich(CFG.fato1);$('#fact2').innerHTML=rich(CFG.fato2);$('#favLbl').textContent=CFG.favTitulo||DEF_CFG.favTitulo;
@@ -1215,6 +1216,7 @@ async function boot(){
   for(const k in cart){if(!byId[k]||!byId[k].q)delete cart[k];else cart[k]=Math.min(cart[k],byId[k].q)}
   applyCfg();chips();hero();buildSlider();render();cartUI();lgIni();if(window.__DEMO&&window.__DEMO.admin)moInit();
   fetch('/api/admin/me').then(r=>r.json()).then(m=>{if(m.admin&&!window.__DEMO){lgPronto(m.nome||m.usuario);const h=location.hash.match(/pdf=([^&]+)/);if(h){history.replaceState(null,'',location.pathname+location.search);pedAbrir(decodeURIComponent(h[1]))}}}).catch(()=>{});
+  const pcar=new URLSearchParams(location.search).get('carta');if(pcar&&byId[pcar])setTimeout(()=>openPV(pcar),250);
   const pid=new URLSearchParams(location.search).get('pedido');
   if(pid){try{const r=await fetch('/api/pedido-status?id='+encodeURIComponent(pid));const d=await r.json();if(r.ok){const st={pago:'Pagamento aprovado! Obrigado pela compra.',aguardando:'Pagamento em análise. Avisaremos quando for aprovado.',preparacao:'Pagamento aprovado! Seu pedido está em preparação.',enviado:'Seu pedido foi enviado!',entregue:'Pedido entregue. Obrigado pela compra!',recusado:'O pagamento não foi aprovado. Tente de novo ou fale no WhatsApp.'}[d.status]||('Status: '+d.status);
     $('#resb').innerHTML=`<h2 id="resT">Pedido ${esc(d.id)}</h2><p>${st}</p><span class="num">Total ${brl(d.total)}</span><button class="b2" type="button" id="resClose">Fechar</button>`;$('#res').hidden=false;$('#resClose').onclick=()=>{$('#res').hidden=true;history.replaceState(null,'','/')}}}catch(e){}}
@@ -1538,6 +1540,12 @@ label,.ol{font-family:var(--body)!important;font-weight:600!important}
 .prcb input[aria-invalid=true]{border-color:#ff6b7a}.prcb small{font-weight:400;color:var(--muted);font-size:12.5px}
 .prc2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.prc2{grid-template-columns:1fr}}
 .prcE{margin:0;color:#ff8a96;font-weight:600}
+/* Sobre a loja (texto e links para o Google) */
+.sobre{max-width:1180px;margin:40px auto 0;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--muted);font-size:15px;line-height:1.6}
+.sobre h2{margin:0 0 8px;color:var(--ink);font:500 20px/1.2 var(--disp,"Fraunces",Georgia,serif)}.sobre p{margin:0 0 10px}
+.sobre nav{font-size:14px}.sobre a{color:var(--ink)}
+@media (max-width:820px){.sobre{margin:32px 12px 0}}
+.pvlink{display:inline-block;margin-top:12px;font-size:13.5px;color:var(--muted);text-decoration:underline}
 /* Cadastre-se e ganhe X% */
 .cadS{border-color:rgba(201,167,255,.45);background:linear-gradient(120deg,rgba(201,167,255,.12),transparent 60%),var(--surface)}
 .cadT{position:fixed;left:24px;bottom:20px;z-index:25;display:flex;gap:12px;align-items:flex-start;max-width:360px;padding:16px 44px 16px 16px;border:1px solid rgba(201,167,255,.5);border-radius:18px;background:var(--surface,#16131b);color:var(--ink);box-shadow:0 20px 40px -12px rgba(0,0,0,.75);animation:cadIn .35s cubic-bezier(.2,.8,.2,1)}

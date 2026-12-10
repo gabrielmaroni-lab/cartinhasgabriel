@@ -330,6 +330,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <label class="full">Texto do rodapé<input data-c="loja.rodape"></label>
     <label>Reserva de pedido aguardando pagamento (horas)<input data-c="reservaHoras" type="number" min="1" max="168" placeholder="24"></label>
   </div>
+  <div class="card"><h3>Google (aparecer nas buscas)</h3>
+    <label>Cidade e estado<input data-c="seo.cidade" maxlength="60" placeholder="Manaus, AM"></label>
+    <label>Imagem de prévia do link (endereço, opcional)<input data-c="seo.imagem" maxlength="300" placeholder="Em branco: usa o banner ou o logo"></label>
+    <label class="full">Título da página inicial no Google<input data-c="seo.titulo" maxlength="70" id="seoTit"></label>
+    <label class="full">Descrição no Google (até ~155 letras)<textarea data-c="seo.descricao" rows="2" maxlength="300" id="seoDesc"></textarea></label>
+    <label class="full">Texto "Sobre a loja" (aparece no fim da página inicial)<textarea data-c="seo.texto" rows="3" maxlength="600"></textarea></label>
+    <label class="full">Código de verificação do Google Search Console<input data-c="seo.google" maxlength="200" placeholder="Cole aqui a etiqueta &lt;meta name=&quot;google-site-verification&quot; …&gt; ou só o código"></label>
+    <p class="note full" id="seoNota"></p>
+  </div>
   <div class="card"><h3>Pontos de retirada</h3>
     <div class="full stack" id="rts"></div>
     <div class="full"><button class="btn s" id="addRt">+ Novo ponto de retirada</button></div>
@@ -898,7 +907,7 @@ const TIPOS_ART=[...TIPOS,['link','Abrir um link'],['nenhum','Nada (só a imagem
 const COLS_OPT=['30 anos','Reinado Delta','Escuridão Absoluta','Coleção 151 (CN)'];
 const listRow=(cls,k,inner)=>`<div class="it ${cls}" data-k="${k}">${inner}<div class="tools"><button class="btn s sm" type="button" data-mv="-1" aria-label="Subir">↑</button><button class="btn s sm" type="button" data-mv="1" aria-label="Descer">↓</button><button class="btn d sm" type="button" data-rm aria-label="Remover">✕</button></div></div>`;
 function renderLay(){
-  cadCupUI();
+  cadCupUI();seoUI();
   $$('[data-c]').forEach(el=>{const v=get(CFG,el.dataset.c);if(el.type==='checkbox')el.checked=v!==false&&v!==undefined&&v!==''?!!v:false;else el.value=v??''});
   $$('[data-cor]').forEach(el=>el.value=(CFG.cores||{})[el.dataset.cor]||DEF_LAY.cores[el.dataset.cor]);
   $('#pop').value=(CFG.populares||[]).join(', ');
@@ -1058,6 +1067,12 @@ $('#prcL').addEventListener('change',async e=>{const s=e.target.closest('[data-p
  const body=s?{id,status:s.value}:{id,nota:n.value};try{await api('/api/admin/procuras',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const p=PRC.find(x=>x.id===id);Object.assign(p,s?{status:s.value}:{nota:n.value});prcBadge();toast('Salvo')}catch(x){toast(x.message)}});
 $('#prcL').addEventListener('click',async e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Excluir este pedido de carta?'))return;try{await api('/api/admin/procuras?id='+b.dataset.pdel,{method:'DELETE'});PRC=PRC.filter(p=>p.id!==+b.dataset.pdel);prcBadge();drawPrc()}catch(x){toast(x.message)}});
 
+/* ---------- Google: ajuda com os endereços do site ---------- */
+function seoUI(){const n=$('#seoNota');if(!n)return;const S=(typeof CFG==='object'&&CFG&&CFG.seo)||{},nome=(CFG&&CFG.loja&&CFG.loja.nome)||'Loja',cid=String(S.cidade||'').split(',')[0].trim();
+ const o=location.origin.replace(/^(https?:\/\/)[0-9a-f]{8}\.(.+\.pages\.dev)$/,'$1$2');
+ $('#seoTit').placeholder='Automático: '+nome+' – Cartas Pokémon'+(cid?' em '+cid:'');$('#seoDesc').placeholder='Automático: Cartas Pokémon avulsas'+(cid?' em '+cid:'')+': (quantidade) cartas em estoque, com foto, idioma, estado e preço…';
+ n.innerHTML=`Cada carta tem a própria página (ex.: <a href="${esc(o)}/cartas" target="_blank" rel="noopener">${esc(o)}/cartas</a>). Para o Google achar mais rápido: entre no <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>, adicione a propriedade <b>Prefixo do URL</b> com <b>${esc(o)}</b>, escolha a verificação por <b>Tag HTML</b>, cole a etiqueta no campo acima e salve; depois clique em Verificar e, em <b>Sitemaps</b>, envie <b>${esc(o)}/sitemap.xml</b>.`}
+
 /* ---------- Cadastro de visitantes: opções (com ou sem cupom) ---------- */
 function cadCupUI(){const K=(typeof CFG==='object'&&CFG&&CFG.cadastro)||{},on=!!K.cupom;$$('[data-cadcup]').forEach(x=>x.hidden=!on);
  const t=$('#cadTit'),x=$('#cadTex');if(!t)return;
@@ -1096,8 +1111,9 @@ $('#cadCsv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='cadastros-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 
 /* ---------- Novidades: aparece no máximo 3 vezes; o sininho reabre quando quiser ---------- */
-const NV_VER='2026-12-09',NV_MAX=3,NV_KEY='nv:'+NV_VER;
+const NV_VER='2026-12-10',NV_MAX=3,NV_KEY='nv:'+NV_VER;
 const NOVIDADES=[
+ ['Google','Cada carta agora tem uma página própria no site, com foto, preço e dados que o Google entende, e o site tem mapa (sitemap) para o Google. Ajuste título, descrição e cidade em Configurações › Loja e retirada › Google.'],
  ['Cadastro de visitantes','A loja pode convidar quem entra a se cadastrar (nome, WhatsApp e e-mail) para receber as ofertas. Se quiser, ligue também um cupom de desconto pessoal, de uso único. Tudo em Configurações › Cupons. Os cadastros ficam na nova aba Cadastros, com planilha para baixar.'],
  ['Visitas e Procuras','Nova aba Visitas: quantas pessoas entraram, de onde vieram, cartas mais vistas e o que buscaram. Nova aba Procuras: clientes pedem pela loja a carta que procuram (nome e código).'],
  ['Entradas de estoque com custo e margem','Nova aba "Entradas": registre o que chegou e quanto custou. O painel soma ao estoque, calcula o custo médio, a margem e sugere o preço para a margem que você quiser.'],

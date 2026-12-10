@@ -1,9 +1,11 @@
 import { J, loadItems, readCfg, reservas, comReservas, getSession } from "../_lib/core.js";
+import { loadPub } from "../_lib/seo.js";
 export async function onRequestGet({ env, request }) {
   const cfg = await readCfg(env);
-  let items = await loadItems(env, request);
   // O painel (?todos=1, logado) recebe o estoque cheio; a vitrine desconta as cartas reservadas em pedidos aguardando pagamento.
   const todos = new URL(request.url).searchParams.get("todos") === "1" && await getSession(request, env);
+  // vitrine: lista leve, com as fotos como endereços (carrega muito mais rápido); painel: lista completa para editar
+  let items = todos ? await loadItems(env, request) : await loadPub(env, request);
   if (env.ESTOQUE && !todos) items = comReservas(items, await reservas(env, cfg.reservaHoras));
   // custo (cu) é só para o painel: nunca vai para a vitrine pública
   if (!todos) items = items.map(i => { if (i.cu === undefined) return i; const { cu, ...r } = i; return r });

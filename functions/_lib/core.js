@@ -91,6 +91,8 @@ export const DEF_CFG = {
   cupons: [],
   // Convite para o visitante se cadastrar (nome, WhatsApp, e-mail). Com "cupom" ligado, ganha um cupom pessoal de uso único.
   // Título e texto vazios = texto automático (com ou sem cupom).
+  // Google: textos da página inicial (vazio = automático), cidade, código de verificação do Search Console e imagem de prévia
+  seo: { titulo: "", descricao: "", cidade: "Manaus, AM", texto: "Cartas Pokémon avulsas em Manaus, em português, inglês, japonês e chinês, com preços baseados no menor anúncio NM da Liga Pokémon. Cada carta tem foto, número, idioma e estado. Compre pelo site ou pelo WhatsApp, retire em Manaus ou receba em todo o Brasil.", google: "", imagem: "" },
   cadastro: { v: 2, ativo: true, cupom: false, pct: 5, minimo: 0, validadeDias: 30, segundos: 15, titulo: "", texto: "" },
   totais: { "Pikachus 30 anos": 30 }
 };
@@ -101,6 +103,7 @@ export async function readCfg(env) {
   for (const k of ["loja", "envio", "pagamentos"]) o[k] = { ...DEF_CFG[k], ...(c[k] || {}) };
   o.envio.pacote = { ...DEF_CFG.envio.pacote, ...((c.envio || {}).pacote || {}) };
   for (const k of ["whatsapp", "pix", "mp"]) o.pagamentos[k] = { ...DEF_CFG.pagamentos[k], ...(((c.pagamentos || {})[k]) || {}) };
+  o.seo = { ...DEF_CFG.seo, ...(c.seo || {}) };
   const kc = c.cadastro || {};
   o.cadastro = { ...DEF_CFG.cadastro, ...kc };
   // v2: o convite (sem cupom) vem ligado; configurações salvas antes disso passam a valer ligado
