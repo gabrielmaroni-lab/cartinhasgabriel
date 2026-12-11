@@ -741,7 +741,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.fav){pick(b.dataset.fav)}
 });
 const openD=()=>{$('#drawer').hidden=false;$('#shade').hidden=false;cadNoCarrinho()};
-const closeD=()=>{$('#drawer').hidden=true;$('#shade').hidden=true};
+// fechar a barra com um pedido já criado/aberto encerra a tela do pedido: ao abrir de novo, começa limpo (para voltar nele, use A receber ou Vendas)
+const closeD=()=>{$('#drawer').hidden=true;$('#shade').hidden=true;if(ADM&&!$('#admDone').hidden){if(MO.src==='novo')moLimpa();else moView(false);MO.ped=null;MO.src=''}};
 $('#open').onclick=openD;$('#close').onclick=closeD;$('#shade').onclick=closeD;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 let schT;$('#q').oninput=e=>{q=e.target.value;render();clearTimeout(schT);schT=setTimeout(()=>{const t=q.trim();if(t.length>=2)TK('search',{q:t,n:window.__LN})},1500)};
@@ -1018,7 +1019,7 @@ async function moCriar(){
   try{
     const o=await api2('/api/admin/pedido-manual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     moTirar(o);for(const k of ks){delete cart[k];delete PR[k];refreshCard(k)}cartUI();
-    MO.ped=o;moDone(o);loadPeds();
+    MO.ped=o;MO.src='novo';moDone(o);loadPeds();
   }catch(e){err(e.message)}finally{g.disabled=false;g.textContent='Criar pedido e gerar resumo'}
 }
 // tira da vitrine o que foi vendido ou reservado
@@ -1060,7 +1061,7 @@ function drawRec(){
   $('#admRec').innerHTML=L.length?`<p class="fm" style="margin:0 0 4px">Pedidos aguardando pagamento. As cartas ficam reservadas por ${RESH()}h; depois disso voltam para a vitrine, mesmo com o pedido aberto.</p>`+L.map(p=>{const venc=Date.parse(p.em)<lim,h=Math.max(0,Math.round((Date.parse(p.em)+RESH()*3600e3-Date.now())/3600e3));return `<div class="rec"><div class="t"><span>${esc(p.nome)}</span><span>${brl(p.total)}</span></div>
     <div class="s">${esc(p.id)} · ${new Date(p.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${p.origem==='manual'?'WhatsApp/balcão':'site'}${p.telefone?' · '+fmtTel(p.telefone):''}</div>
     <div class="s ${venc?'v':''}">${venc?'Reserva vencida: as cartas já voltaram para a vitrine':'Reservado por mais ~'+h+'h'}</div>
-    <div class="bt">${p.telefone?`<button class="w" data-lb="${esc(p.id)}">Lembrar no WhatsApp</button>`:''}<button data-ad="${esc(p.id)}">+ Itens</button><button data-pdf="${esc(p.id)}">PDF</button><button data-pg="${esc(p.id)}">Pagou</button><button data-cx="${esc(p.id)}">Cancelar</button></div></div>`}).join(''):'<p class="fm">Nenhum pedido aguardando pagamento.</p>';
+    <div class="bt">${p.telefone?`<button class="w" data-lb="${esc(p.id)}">Lembrar no WhatsApp</button>`:''}<button data-ad="${esc(p.id)}">+ Itens</button><button data-pdf="${esc(p.id)}">Abrir</button><button data-pg="${esc(p.id)}">Pagou</button><button data-cx="${esc(p.id)}">Cancelar</button></div></div>`}).join(''):'<p class="fm">Nenhum pedido aguardando pagamento.</p>';
   const get=async id=>window.__DEMO?(window.__DEMO.pedFull||{})[id]||PEDS.find(p=>p.id===id):await api2('/api/admin/pedidos?id='+encodeURIComponent(id));
   $('#admRec').querySelectorAll('[data-lb]').forEach(b=>b.onclick=async()=>{const o=await get(b.dataset.lb);window.open('https://wa.me/'+moFone(o.cliente.telefone)+'?text='+encodeURIComponent(moResumo(o,true)),'_blank')});
   $('#admRec').querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>pedAdd(b.dataset.ad));
@@ -1069,7 +1070,7 @@ function drawRec(){
   $('#admRec').querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{const o=await get(b.dataset.cx);await moStatus(o,'cancelado')});
 }
 /* abre o pedido (versão atual do servidor) na tela "Pedido criado": PDF, WhatsApp, editar */
-async function pedAbrir(id){try{const o=window.__DEMO?(window.__DEMO.pedFull||{})[id]:await api2('/api/admin/pedidos?id='+encodeURIComponent(id));if(!o)return;MO.ped=o;moDone(o);openD()}catch(e){alert(e.message)}}
+async function pedAbrir(id){try{const o=window.__DEMO?(window.__DEMO.pedFull||{})[id]:await api2('/api/admin/pedidos?id='+encodeURIComponent(id));if(!o)return;MO.ped=o;MO.src='aberto';moDone(o);openD()}catch(e){alert(e.message)}}
 function drawVen(){
   const V=PEDS.filter(p=>['pago','preparacao','enviado','entregue'].includes(p.status)),h=hojeM(),m=h.slice(0,7);
   const soma=L=>L.reduce((s,p)=>s+p.total,0),site=p=>p.origem!=='manual';
@@ -1202,7 +1203,9 @@ async function moPedPdf(){let o=MO.ped;if(!o)return;const b=$('#moPdfP');b.disab
     notas:o.status==='aguardando'?[`Cartas reservadas por ${o.reservaHoras||RESH()}h aguardando o pagamento.`]:[]})}
   catch(e){alert(e.message)}finally{b.disabled=false;b.textContent='Baixar PDF do pedido'}}
 function drawAnd(){const L=PEDS.filter(p=>['pago','preparacao','enviado'].includes(p.status)).slice(0,40);const nx={pago:['preparacao','enviado','entregue'],preparacao:['enviado','entregue'],enviado:['entregue']};const BT={preparacao:'Em preparação',enviado:'Enviado',entregue:'Recebido'};
-  const box=document.createElement('div');box.innerHTML=`<h4 style="margin:14px 0 6px;font-size:15px">Pedidos em andamento <span class="fm" style="font-weight:700">(${L.length})</span></h4>`+(L.length?L.map(p=>`<div class="rec" style="margin-bottom:8px"><div class="t"><span>${esc(p.nome)}</span><span>${brl(p.total)}</span></div><div class="s">${esc(p.id)} · ${new Date(p.em).toLocaleDateString('pt-BR')} · <b class="stb ${p.status}">${STX[p.status]}</b></div><div class="bt">${p.status!=='enviado'?`<button data-ad="${esc(p.id)}">+ Itens</button><button data-pdf="${esc(p.id)}">PDF</button>`:''}${nx[p.status].map(s=>`<button data-ns="${s}" data-id="${esc(p.id)}">${BT[s]}</button>`).join('')}${p.telefone?`<button class="w" data-av="${esc(p.id)}">Avisar cliente</button>`:''}</div></div>`).join(''):'<p class="fm">Nenhum pedido pago aguardando preparo, envio ou recebimento.</p>');
+  const box=document.createElement('div');box.innerHTML=`<h4 style="margin:14px 0 6px;font-size:15px">Pedidos em andamento <span class="fm" style="font-weight:700">(${L.length})</span></h4>`+(L.length?L.map(p=>`<div class="rec" style="margin-bottom:8px"><div class="t"><span>${esc(p.nome)}</span><span>${brl(p.total)}</span></div><div class="s">${esc(p.id)} · ${new Date(p.em).toLocaleDateString('pt-BR')} · <b class="stb ${p.status}">${STX[p.status]}</b></div><div class="bt">${p.status!=='enviado'?`<button data-ad="${esc(p.id)}">+ Itens</button>`:''}<button data-pdf="${esc(p.id)}">Abrir</button>${nx[p.status].map(s=>`<button data-ns="${s}" data-id="${esc(p.id)}">${BT[s]}</button>`).join('')}${p.telefone?`<button class="w" data-av="${esc(p.id)}">Avisar cliente</button>`:''}</div></div>`).join(''):'<p class="fm">Nenhum pedido pago aguardando preparo, envio ou recebimento.</p>');
+  const C=PEDS.filter(p=>p.status==='entregue').slice(0,15);
+  box.insertAdjacentHTML('beforeend',`<h4 style="margin:14px 0 6px;font-size:15px">Concluídos recentes</h4>`+(C.length?C.map(p=>`<div class="rec" style="margin-bottom:8px"><div class="t"><span>${esc(p.nome)}</span><span>${brl(p.total)}</span></div><div class="s">${esc(p.id)} · ${new Date(p.em).toLocaleDateString('pt-BR')} · <b class="stb ${p.status}">${STX[p.status]}</b></div><div class="bt"><button data-pdf="${esc(p.id)}">Abrir</button></div></div>`).join(''):'<p class="fm">Nenhum pedido concluído ainda.</p>'));
   $('#admVen').appendChild(box);
   box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>pedAdd(b.dataset.ad));
   box.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>pedAbrir(b.dataset.pdf));

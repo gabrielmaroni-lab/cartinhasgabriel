@@ -169,6 +169,41 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .en-calc div span{display:block;font-size:12px;color:var(--mu);font-weight:600}.en-calc div b{font-size:18px;font-variant-numeric:tabular-nums}
 .mg-ok{color:var(--ok)}.mg-mid{color:var(--warn)}.mg-bad{color:var(--err)}
 .en-sug{display:flex;gap:8px;align-items:end;flex-wrap:wrap;grid-column:1/-1}.en-sug label{flex:0 1 150px}
+
+/* ===== celular: nada escondido atrás da barra de salvar, topo enxuto, tabelas viram cartões ===== */
+main.wrap{padding-bottom:calc(var(--sbh,64px) + 32px + env(safe-area-inset-bottom,0px))}
+.save{padding-bottom:env(safe-area-inset-bottom,0px)}
+.tools{flex-wrap:wrap}
+dialog .dh{position:sticky;top:0;z-index:2;background:var(--sf)}
+dialog .df{position:sticky;bottom:0;z-index:2;background:var(--sf)}
+@media (max-width:760px){
+  header{top:calc(-1 * var(--hrow,0px))}
+  header .wrap:first-child{min-height:52px;gap:6px;flex-wrap:nowrap}
+  header .who{display:none}
+  header b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  header .wrap:first-child .btn.sm{min-height:40px;padding:6px 12px;white-space:nowrap}
+  header .bell{width:40px;height:40px;flex:0 0 auto}
+  nav.tabs{padding:6px 0 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  nav.tabs button{scroll-snap-align:start;min-height:40px}
+  nav.tabs.mais{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .save.limpo{display:none}
+  .save .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;min-height:0;padding-top:8px;padding-bottom:8px}
+  .save .wrap span{font-size:12.5px;line-height:1.3;margin:0}
+  .save .btn{padding:8px 14px}
+  .bar{margin-top:10px}
+  .bar label{flex:1 1 140px}
+  .scroll:has(table.mc){overflow:visible}
+  table.mc thead{display:none}
+  table.mc tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  table.mc tbody td{border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+  table.mc tbody td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+  table.mc tbody td[colspan]{grid-column:1/-1}
+  table.mc tbody td.mcw{grid-column:1/-1}
+  table.mc tbody td:empty{display:none}
+  tr.click:hover td{background:none}
+  dialog{width:calc(100% - 16px);max-height:calc(100% - 16px)}
+  .dh{padding:12px 14px}.db{padding:14px}.df{padding:10px 14px}
+}
 </style></head><body>
 
 <section id="login" hidden>
@@ -244,7 +279,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="enOk">Registrar entrada</button><button class="btn s" type="button" id="enLimpa">Limpar</button></div>
   </form>
   <div class="bar"><label>Buscar no histórico<input id="enHQ" placeholder="Produto, origem ou quem lançou"></label><label style="flex:0 1 200px">Mês<select id="enHM"></select></label><button class="btn s" id="enRef">Atualizar</button><button class="btn s" id="enCsv">Baixar CSV</button></div>
-  <div class="scroll"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Custo un.</th><th>Total</th><th>Preço</th><th>Margem</th><th>Origem</th><th>Por</th><th></th></tr></thead><tbody id="enTb"></tbody></table></div>
+  <div class="scroll"><table class="mc"><thead><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Custo un.</th><th>Total</th><th>Preço</th><th>Margem</th><th>Origem</th><th>Por</th><th></th></tr></thead><tbody id="enTb"></tbody></table></div>
   <p class="note"><b>Margem</b> = (preço − custo) ÷ preço. <b>Custo médio</b> do produto = média ponderada de todas as entradas registradas dele. Excluir um lançamento tira a quantidade do estoque e refaz o custo médio.</p>
 </section>
 
@@ -268,7 +303,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="kpis" id="kpis"></div>
   <div class="bar"><label style="flex:0 1 220px">Status<select id="pf"><option value="">Todos</option><option value="aguardando">Não pago</option><option value="pago">Pago</option><option value="preparacao">Em preparação</option><option value="enviado">Enviado</option><option value="entregue">Recebido</option><option>cancelado</option><option>recusado</option><option>devolvido</option></select></label>
   <label>Buscar<input id="pq" placeholder="Número ou nome do cliente"></label><button class="btn s" id="pRef">Atualizar</button><button class="btn s" id="pSep">Lista de separação</button></div>
-  <div class="scroll"><table><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead><tbody id="ptb"></tbody></table></div>
+  <div class="scroll"><table class="mc"><thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th>Total</th><th>Status</th></tr></thead><tbody id="ptb"></tbody></table></div>
   <p class="note">O estoque só baixa quando o pedido vira <b>pago</b> (pelo Mercado Pago, automaticamente, ou por você aqui). Se cancelar depois, as cartas voltam para o estoque.</p>
 </section>
 
@@ -276,7 +311,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <section data-pane="cli" hidden>
   <div class="kpis" id="kkpis"></div>
   <div class="bar"><label>Buscar<input id="kq" placeholder="WhatsApp, CPF, nome ou cidade"></label><button class="btn" id="kNew">Novo cliente</button><button class="btn s" id="kRef">Atualizar</button></div>
-  <div class="scroll"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>CPF</th><th>Cidade</th><th>Pedidos</th><th>Comprado</th><th>Último pedido</th></tr></thead><tbody id="ktb"></tbody></table></div>
+  <div class="scroll"><table class="mc"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>CPF</th><th>Cidade</th><th>Pedidos</th><th>Comprado</th><th>Último pedido</th></tr></thead><tbody id="ktb"></tbody></table></div>
   <p class="note">Cada cliente é identificado pelo <b>WhatsApp</b> ou pelo <b>CPF</b>. O cadastro é criado sozinho quando alguém compra pelo site ou quando você cria um pedido pela loja (modo equipe). Aqui você pode criar, completar ou corrigir.</p>
 </section>
 <dialog id="kdlg"><form method="dialog" onsubmit="return false">
@@ -302,7 +337,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <section data-pane="cad" hidden>
   <div class="kpis" id="cadK"></div>
   <div class="bar"><label>Buscar<input id="cadQ" placeholder="Nome, WhatsApp, e-mail ou cupom"></label><label style="flex:0 1 200px">Cupom<select id="cadS"><option value="">Todos</option><option value="livre">Ainda não usado</option><option value="usado">Usado</option><option value="vencido">Vencido</option><option value="sem">Sem cupom</option></select></label><button class="btn s" id="cadR">Atualizar</button><button class="btn s" id="cadCsv">Baixar planilha (CSV)</button></div>
-  <div class="scroll"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cupom</th><th>Situação</th><th></th></tr></thead><tbody id="cadL"></tbody></table></div>
+  <div class="scroll"><table class="mc"><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cupom</th><th>Situação</th><th></th></tr></thead><tbody id="cadL"></tbody></table></div>
   <p class="note">Quem se cadastra pela loja aparece aqui e também em Clientes. Se o cupom estiver ligado, ele é marcado como usado quando a pessoa faz um pedido com ele; se você cancelar o pedido, o cupom volta a valer. Ligue o cadastro (com ou sem cupom) em Configurações › Cupons.</p>
 </section>
 
@@ -472,7 +507,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <!-- USUÁRIOS -->
 <section data-pane="usr" hidden>
   <div class="card"><h3>Usuários do painel</h3>
-    <div class="full scroll"><table><thead><tr><th>Usuário</th><th>Nome</th><th>Acesso</th><th></th></tr></thead><tbody id="utb"></tbody></table></div>
+    <div class="full scroll"><table class="mc"><thead><tr><th>Usuário</th><th>Nome</th><th>Acesso</th><th></th></tr></thead><tbody id="utb"></tbody></table></div>
     <p class="note">O <b>administrador geral</b> nasce da senha ADMIN_PASSWORD do Cloudflare (login <b>admin</b>). Ele pode trocar usuário e senha uma vez na aba Minha conta; se esquecer, troque a senha no Cloudflare e o login volta a ser admin + a nova senha.</p>
   </div>
   <div class="card"><h3 id="uTit">Novo usuário</h3>
@@ -806,7 +841,7 @@ function renderCli(){const t=$('#kq').value.trim().toLowerCase(),td=dg(t);
   const L=CLIS.filter(c=>!t||(td.length>=3&&((c.telefone||'').includes(td)||(c.cpf||'').includes(td)))||[c.nome,c.cidade,c.email].join(' ').toLowerCase().includes(t)).sort((a,b)=>(b.ultimo||b.criado||'').localeCompare(a.ultimo||a.criado||''));
   const comp=CLIS.filter(c=>c.comprado>0);
   $('#kkpis').innerHTML=`<div class="kpi"><b>${CLIS.length}</b><span>clientes cadastrados</span></div><div class="kpi"><b>${comp.length}</b><span>já compraram</span></div><div class="kpi"><b>${CLIS.filter(c=>c.pedidos>1).length}</b><span>compraram mais de uma vez</span></div><div class="kpi"><b>${comp.length?brl(comp.reduce((s,c)=>s+c.comprado,0)/comp.length):'—'}</b><span>gasto médio por cliente</span></div>`;
-  $('#ktb').innerHTML=L.map(c=>`<tr class="click" data-cl="${esc(c.id)}"><td><b>${esc(c.nome||'—')}</b></td><td>${esc(fTel(c.telefone))}</td><td>${esc(fCpf(c.cpf))}</td><td>${esc(c.cidade||'')}</td><td>${c.pedidos}${c.aberto?` <span class="st aguardando">${c.aberto} aberto</span>`:''}</td><td>${c.comprado?brl(c.comprado):'—'}</td><td>${c.ultimo?new Date(c.ultimo).toLocaleDateString('pt-BR'):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Nenhum cliente encontrado.</td></tr>'}
+  $('#ktb').innerHTML=L.map(c=>`<tr class="click" data-cl="${esc(c.id)}"><td class="mcw"><b>${esc(c.nome||'—')}</b></td><td>${esc(fTel(c.telefone))}</td><td>${esc(fCpf(c.cpf))}</td><td>${esc(c.cidade||'')}</td><td>${c.pedidos}${c.aberto?` <span class="st aguardando">${c.aberto} aberto</span>`:''}</td><td>${c.comprado?brl(c.comprado):'—'}</td><td>${c.ultimo?new Date(c.ultimo).toLocaleDateString('pt-BR'):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Nenhum cliente encontrado.</td></tr>'}
 $('#kq').oninput=renderCli;$('#kRef').onclick=loadCli;$('#kX').onclick=()=>$('#kdlg').close();
 $('#ktb').addEventListener('click',e=>{const r=e.target.closest("[data-cl]");if(r)openCli(r.dataset.cl)});
 $('#kNew').onclick=()=>openCli(null);
@@ -1005,7 +1040,7 @@ const isDirty=()=>JSON.stringify(ITEMS)!==ORIG||JSON.stringify(CFG)!==ORIGC||sec
 function dirty(){const a=JSON.stringify(ITEMS)!==ORIG,b=JSON.stringify(CFG)!==ORIGC,c=secDirty();
   const om=origMap(),n=ITEMS.filter(i=>om[i.id]!==JSON.stringify(i)).length+Object.keys(om).filter(k=>!ITEMS.some(i=>String(i.id)===k)).length;
   $('#st').textContent=a||b||c?[a?n+' produto(s) alterado(s)':'',b?'configurações alteradas':'',c?'chaves de API':''].filter(Boolean).join(' · ')+' – não salvo':'Tudo salvo';
-  $('#salvar').disabled=!(a||b||c)||!KV;$('#desf').disabled=!(a||b||c)}
+  $('#salvar').disabled=!(a||b||c)||!KV;$('#desf').disabled=!(a||b||c);$('#saveBar').classList.toggle('limpo',!(a||b||c))}
 $('#salvar').onclick=async()=>{const b=$('#salvar');b.disabled=true;b.textContent='Salvando...';
   try{const body={};if(JSON.stringify(ITEMS)!==ORIG)body.items=ITEMS;if(JSON.stringify(CFG)!==ORIGC)body.cfg=CFG;
     if(body.items||body.cfg)await api('/api/admin/salvar',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
@@ -1096,9 +1131,9 @@ function drawCad(){const L=cadFiltro(),us=CAD.filter(c=>c.usado_em).length,cc=CA
  $('#cadK').innerHTML=`<div class="kpi"><b>${CAD.length}</b><span>cadastros</span></div><div class="kpi"><b>${h7}</b><span>nos últimos 7 dias</span></div><div class="kpi"><b>${us}</b><span>cupons usados</span></div><div class="kpi"><b>${cc?Math.round(us/cc*100):0}%</b><span>dos cupons viraram compra</span></div>`;
  const adm=isAdm();
  $('#cadL').innerHTML=L.map(c=>{const sit=cadSit(c),msg=encodeURIComponent(`Olá, ${String(c.nome).split(' ')[0]}! Aqui é da ${(CFG.loja&&CFG.loja.nome)||'loja'}. Obrigado pelo cadastro!`+(sit==='sem'?'':` Seu cupom ${c.codigo} dá ${c.pct}% de desconto`+(c.validade?` e vale até ${dBR(c.validade)}`:'')+'.'));
-  return `<tr><td>${esc(new Date(c.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td><b>${esc(c.nome)}</b>${c.origem?`<div class="note" style="margin:0">veio de ${esc(c.origem)}</div>`:''}</td><td><a href="https://wa.me/55${esc(c.telefone)}?text=${msg}" target="_blank" rel="noopener">${esc(telBR(c.telefone))}</a></td><td>${esc(c.email)}</td><td>${sit==='sem'?'<span class="note">sem cupom</span>':`<code>${esc(c.codigo)}</code> <span class="note">${esc(c.pct)}%</span>`}</td>
+  return `<tr><td>${esc(new Date(c.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td><b>${esc(c.nome)}</b>${c.origem?`<div class="note" style="margin:0">veio de ${esc(c.origem)}</div>`:''}</td><td><a href="https://wa.me/55${esc(c.telefone)}?text=${msg}" target="_blank" rel="noopener">${esc(telBR(c.telefone))}</a></td><td class="mcw">${esc(c.email)}</td><td>${sit==='sem'?'<span class="note">sem cupom</span>':`<code>${esc(c.codigo)}</code> <span class="note">${esc(c.pct)}%</span>`}</td>
   <td>${sit==='sem'?'Recebe ofertas':sit==='usado'?`Usado${c.pedido?' no pedido <b>'+esc(c.pedido)+'</b>':''}`:sit==='vencido'?'Vencido em '+esc(dBR(c.validade)):'Disponível'+(c.validade?' até '+esc(dBR(c.validade)):'')}</td>
-  <td class="tools">${adm&&sit==='usado'?`<button class="btn s sm" type="button" data-cadlib="${c.id}">Liberar cupom</button>`:''}${adm&&sit==='vencido'?`<button class="btn s sm" type="button" data-cadmais="${c.id}">+30 dias</button>`:''}${adm?`<button class="btn d sm" type="button" data-caddel="${c.id}">Excluir</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">Nenhum cadastro ainda.</td></tr>'}
+  <td class="tools mcw">${adm&&sit==='usado'?`<button class="btn s sm" type="button" data-cadlib="${c.id}">Liberar cupom</button>`:''}${adm&&sit==='vencido'?`<button class="btn s sm" type="button" data-cadmais="${c.id}">+30 dias</button>`:''}${adm?`<button class="btn d sm" type="button" data-caddel="${c.id}">Excluir</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">Nenhum cadastro ainda.</td></tr>'}
 $('#cadQ').oninput=drawCad;$('#cadS').onchange=drawCad;$('#cadR').onclick=loadCad;
 $('#cadL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  try{if(b.dataset.cadlib){if(!confirm('Liberar este cupom para ser usado de novo?'))return;await api('/api/admin/cadastros',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({id:+b.dataset.cadlib,liberar:true})})}
@@ -1111,8 +1146,10 @@ $('#cadCsv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='cadastros-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 
 /* ---------- Novidades: aparece no máximo 3 vezes; o sininho reabre quando quiser ---------- */
-const NV_VER='2026-12-10',NV_MAX=3,NV_KEY='nv:'+NV_VER;
+const NV_VER='2026-12-11',NV_MAX=3,NV_KEY='nv:'+NV_VER;
 const NOVIDADES=[
+ ['Painel melhor no celular','A barra "Salvar alterações" só aparece quando há algo para salvar e não cobre mais o último produto da lista. O topo encolhe ao rolar, as tabelas viram cartões e, ao editar um produto, o botão "Aplicar" fica sempre à vista.'],
+ ['Pedido encerra ao fechar a barra','Na loja, depois de criar um pedido, fechar a barra lateral encerra a tela daquele pedido: ao abrir de novo, começa um pedido novo. Para voltar nele, use A receber ou Vendas e toque em "Abrir".'],
  ['Google','Cada carta agora tem uma página própria no site, com foto, preço e dados que o Google entende, e o site tem mapa (sitemap) para o Google. Ajuste título, descrição e cidade em Configurações › Loja e retirada › Google.'],
  ['Cadastro de visitantes','A loja pode convidar quem entra a se cadastrar (nome, WhatsApp e e-mail) para receber as ofertas. Se quiser, ligue também um cupom de desconto pessoal, de uso único. Tudo em Configurações › Cupons. Os cadastros ficam na nova aba Cadastros, com planilha para baixar.'],
  ['Visitas e Procuras','Nova aba Visitas: quantas pessoas entraram, de onde vieram, cartas mais vistas e o que buscaram. Nova aba Procuras: clientes pedem pela loja a carta que procuram (nome e código).'],
@@ -1156,7 +1193,7 @@ function drawEnt(){
   $('#enK').innerHTML=`<div class="kpi"><b>${brl(inv)}</b><span>Investido este mês (${un} un.)</span></div><div class="kpi"><b>${brl(vc)}</b><span>Estoque a preço de custo</span></div><div class="kpi"><b>${brl(vv)}</b><span>Mesmo estoque a preço de venda</span></div><div class="kpi"><b class="${mgCls(mgOf(vv,vc))}">${mgTxt(vv?mgOf(vv,vc):null)}</b><span>Margem média do estoque com custo</span></div><div class="kpi"><b>${semC}</b><span>Produtos em estoque sem custo registrado</span></div>`;
   const t=$('#enHQ').value.trim().toLowerCase(),m=$('#enHM').value;
   const L=ENT.filter(e=>(!m||e.data.startsWith(m))&&(!t||(e.n+' '+e.num+' '+e.origem+' '+e.por+' '+e.obs).toLowerCase().includes(t)));
-  $('#enTb').innerHTML=L.slice(0,500).map(e=>{const mg=mgOf(e.preco,e.custo);return `<tr><td>${dBR(e.data)}</td><td><b>${esc(e.n)}</b> <span class="note">${esc(e.num)} ${esc(e.l)} ${esc(e.v)}</span>${e.obs?`<br><span class="note">${esc(e.obs)}</span>`:''}</td><td>${e.semEstoque?`<span title="Só custo, não somou ao estoque">${e.q}*</span>`:e.q}</td><td>${brl(e.custo)}</td><td>${brl(e.q*e.custo)}</td><td>${brl(e.preco)}</td><td class="${mgCls(mg)}">${mgTxt(mg)}</td><td>${esc(e.origem)}</td><td>${esc(e.por)}</td><td><button class="btn d sm" type="button" data-edel="${esc(e.eid)}">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">Nenhuma entrada registrada ainda.</td></tr>';
+  $('#enTb').innerHTML=L.slice(0,500).map(e=>{const mg=mgOf(e.preco,e.custo);return `<tr><td>${dBR(e.data)}</td><td class="mcw"><b>${esc(e.n)}</b> <span class="note">${esc(e.num)} ${esc(e.l)} ${esc(e.v)}</span>${e.obs?`<br><span class="note">${esc(e.obs)}</span>`:''}</td><td>${e.semEstoque?`<span title="Só custo, não somou ao estoque">${e.q}*</span>`:e.q}</td><td>${brl(e.custo)}</td><td>${brl(e.q*e.custo)}</td><td>${brl(e.preco)}</td><td class="${mgCls(mg)}">${mgTxt(mg)}</td><td>${esc(e.origem)}</td><td>${esc(e.por)}</td><td><button class="btn d sm" type="button" data-edel="${esc(e.eid)}">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">Nenhuma entrada registrada ainda.</td></tr>';
   enCalc()}
 function enPick(i){ENSEL=i;$('#enRes').hidden=true;$('#enQ').value='';
   $('#enSel').hidden=!i;if(!i)return enCalc();
@@ -1195,6 +1232,20 @@ $('#enTb').addEventListener('click',async e=>{const b=e.target.closest('[data-ed
 $('#enCsv').onclick=()=>{const L=[['data','produto','numero','idioma','variante','quantidade','custo_un','total','preco','margem_pct','origem','obs','so_custo','por']].concat(ENT.map(e=>[e.data,e.n,e.num,e.l,e.v,e.q,e.custo,(e.q*e.custo).toFixed(2),e.preco,mgOf(e.preco,e.custo)==null?'':(mgOf(e.preco,e.custo)*100).toFixed(1),e.origem,e.obs,e.semEstoque?'sim':'',e.por]));
   const csv='﻿'+L.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='entradas-estoque.csv';a.click()};
+/* ---------- celular: barra de salvar, topo e tabelas ---------- */
+(function(){
+  const rt=document.documentElement.style,sb=$('#saveBar'),hd=document.querySelector('header .wrap'),mq=matchMedia('(max-width:760px)');
+  const med=()=>{rt.setProperty('--sbh',(sb&&!sb.hidden&&sb.offsetHeight?sb.offsetHeight:0)+'px');rt.setProperty('--hrow',(mq.matches&&hd?hd.offsetHeight:0)+'px')};
+  if(window.ResizeObserver){const ro=new ResizeObserver(med);if(sb)ro.observe(sb);if(hd)ro.observe(hd)}
+  if(sb)new MutationObserver(med).observe(sb,{attributes:true,attributeFilter:['hidden','class']});
+  addEventListener('resize',med);med();
+  // abas: mostra que há mais à direita e centraliza a aba aberta
+  $$('nav.tabs').forEach(n=>{const f=()=>n.classList.toggle('mais',n.scrollWidth-n.clientWidth-n.scrollLeft>8);n.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);setTimeout(f,300)});
+  document.addEventListener('click',e=>{const b=e.target.closest('nav.tabs button');if(b&&mq.matches)setTimeout(()=>{const a=document.querySelector('nav.tabs:not([hidden]) button[aria-selected=true]');if(a)a.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo({top:0})},0)});
+  // tabelas: no celular cada linha vira um cartão com o nome da coluna em cima de cada valor
+  const rot=t=>{const H=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,k)=>{if(!td.hasAttribute('colspan')&&H[k])td.dataset.l=H[k]}))};
+  $$('table.mc').forEach(t=>{rot(t);new MutationObserver(()=>rot(t)).observe(t.tBodies[0],{childList:true})});
+})();
 start();
 </script>
 </body></html>
