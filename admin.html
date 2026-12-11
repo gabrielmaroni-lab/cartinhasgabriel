@@ -641,12 +641,12 @@ function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(
 async function resize(file,W,H,fit){const im=await loadImg(file);let w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas'),x=c.getContext('2d');
   if(fit==='cover'){c.width=W;c.height=H;const s=Math.max(W/w,H/h);x.drawImage(im,(W-w*s)/2,(H-h*s)/2,w*s,h*s)}else{const s=Math.min(1,W/w,H/h);c.width=Math.round(w*s);c.height=Math.round(h*s);x.drawImage(im,0,0,c.width,c.height)}
   return c}
-$('#e_auto').onclick=async()=>{const b=$('#e_auto');b.disabled=true;$('#e_am').textContent='Procurando…';try{const t={...EDIT,num:($('#e_num')||{}).value??EDIT.num,l:($('#e_l')||{}).value??EDIT.l,n:($('#e_n')||{}).value??EDIT.n};const r=await acharImg(t);if(!r){$('#e_am').textContent='Não achei essa carta no banco (confira número e idioma, ou envie uma foto).';return}EDIT.img=await baixarImg(r.url);drawPh();$('#e_am').textContent='Imagem encontrada ('+r.id+(r.lang!==langsDe(t)[0]?', arte em '+r.lang:'')+')'+(r.duvida?' · confira se é a coleção certa':'')+'.'}catch(e){$('#e_am').textContent='Não deu para buscar agora: '+e.message}finally{b.disabled=false}};
-$('#e_if').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=await resize(f,200,280,'cover');EDIT.img=c.toDataURL('image/jpeg',.82);drawPh()};
+$('#e_auto').onclick=async()=>{const b=$('#e_auto');b.disabled=true;$('#e_am').textContent='Procurando…';try{const t={...EDIT,num:($('#e_num')||{}).value??EDIT.num,l:($('#e_l')||{}).value??EDIT.l,n:($('#e_n')||{}).value??EDIT.n};const r=await acharImg(t);if(!r){$('#e_am').textContent='Não achei essa carta no banco (confira número e idioma, ou envie uma foto).';return}EDIT.img=await baixarImg(r.url);EDIT.imgOf=1;drawPh();$('#e_am').textContent='Imagem encontrada ('+r.id+(r.lang!==langsDe(t)[0]?', arte em '+r.lang:'')+')'+(r.duvida?' · confira se é a coleção certa':'')+'.'}catch(e){$('#e_am').textContent='Não deu para buscar agora: '+e.message}finally{b.disabled=false}};
+$('#e_if').onchange=async e=>{const f=e.target.files[0];if(!f)return;const c=await resize(f,200,280,'cover');EDIT.img=c.toDataURL('image/jpeg',.82);delete EDIT.imgOf;drawPh()};
 $('#e_ff').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;if(!KV){$('#e_up').textContent='O banco ainda não está ligado.';return}
   $('#e_ok').disabled=true;let n=0,tentou=false;
   for(const f of fs){$('#e_up').textContent=`Enviando foto ${++n} de ${fs.length}...`;const c=await resize(f,600,800,'contain');const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.74));
-    try{const j=await api('/api/admin/foto',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});EDIT.fotos=EDIT.fotos||[];EDIT.fotos.push(j.url);if(!EDIT.img&&!tentou&&$('#e_tipo').value!=='produto'){tentou=true;$('#e_up').textContent='Procurando a miniatura oficial da carta...';try{const t={...EDIT,num:$('#e_num').value,l:$('#e_l').value,n:$('#e_n').value};const r=await acharImg(t);if(r)EDIT.img=await baixarImg(r.url)}catch(_){}}if(!EDIT.img){const t=await resize(f,200,280,'cover');EDIT.img=t.toDataURL('image/jpeg',.82)}drawPh()}catch(err){$('#e_up').textContent='Falha ao enviar: '+err.message;break}}
+    try{const j=await api('/api/admin/foto',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});EDIT.fotos=EDIT.fotos||[];EDIT.fotos.push(j.url);if(!EDIT.img&&!tentou&&$('#e_tipo').value!=='produto'){tentou=true;$('#e_up').textContent='Procurando a miniatura oficial da carta...';try{const t={...EDIT,num:$('#e_num').value,l:$('#e_l').value,n:$('#e_n').value};const r=await acharImg(t);if(r){EDIT.img=await baixarImg(r.url);EDIT.imgOf=1}}catch(_){}}if(!EDIT.img){const t=await resize(f,200,280,'cover');EDIT.img=t.toDataURL('image/jpeg',.82);delete EDIT.imgOf}drawPh()}catch(err){$('#e_up').textContent='Falha ao enviar: '+err.message;break}}
   if(/^(Enviando|Procurando)/.test($('#e_up').textContent))$('#e_up').textContent='Fotos enviadas. Clique em Aplicar e depois em Salvar alterações.';
   $('#e_ok').disabled=false;e.target.value=''};
 $('#ef').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='ok')return;
@@ -702,7 +702,7 @@ async function buscarMinis(lista){
   if(!lista.length){toast('Todas as cartas já têm imagem.');return}
   const b=$('#minis');b.disabled=true;let ok=0,duv=[],nao=[],k=0;
   const fila=[...lista];const work=async()=>{while(fila.length){const i=fila.shift();k++;b.textContent='Buscando '+k+'/'+lista.length+'…';
-    try{const r=await acharImg(i);if(r){i.img=await baixarImg(r.url);ok++;if(r.duvida)duv.push(i)}else nao.push(i)}catch(e){nao.push(i)}}};
+    try{const r=await acharImg(i);if(r){i.img=await baixarImg(r.url);i.imgOf=1;ok++;if(r.duvida)duv.push(i)}else nao.push(i)}catch(e){nao.push(i)}}};
   await Promise.all([work(),work(),work(),work()]);
   b.disabled=false;b.textContent='Buscar miniaturas';renderList();dirty();
   const nm=i=>esc(i.n+' '+(i.num||'')+' '+(i.l||''));

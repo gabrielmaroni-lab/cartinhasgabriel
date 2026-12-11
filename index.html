@@ -705,7 +705,9 @@ function change(id,d){
   refreshCard(id);cartUI();
 }
 let PVI=null,PVK=0;
-const fotosOf=i=>(i.fotos&&i.fotos.length)?i.fotos:[i.img];
+// capa oficial (miniatura da Liga/banco de cartas) vem primeiro; as fotos tiradas vêm depois
+const imgOficial=i=>/^https?:\/\//.test(i.img||'')||!!i.imgOf;
+const fotosOf=i=>{const F=(i.fotos||[]).filter(Boolean);if(!F.length)return [i.img];return imgOficial(i)&&i.img?[i.img,...F]:F};
 const slugC=i=>(String(i.id)+'-'+[i.n,i.num,i.l,i.v].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' e ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)).replace(/-+$/,'');
 function openPV(id){const i=byId[id];if(!i)return;TK('card',{c:String(i.id)});PVI=i;PVK=0;drawPV();$('#pv').hidden=false;document.body.style.overflow='hidden'}
 function closePV(){$('#pv').hidden=true;document.body.style.overflow='';PVI=null}

@@ -62,7 +62,9 @@ const cartaoGrade = i => `<a href="${esc(urlCarta(i))}"><img src="${esc(i.img)}"
 
 export function paginaCarta(D, request, i) {
   const lingua = IDIOMA[i.l] || i.l || "", disp = i.q > 0;
-  const fotos = [...(i.fotos || []).map(f => "/" + String(f).replace(/^\//, "")), i.img].filter(Boolean);
+  // capa oficial (miniatura da Liga/banco de cartas) primeiro; fotos tiradas depois. Capa feita da própria foto vai por último, como antes
+  const tiradas = (i.fotos || []).map(f => "/" + String(f).replace(/^\//, "")), oficial = /^https?:\/\//.test(i.img || "") || !!i.imgOf;
+  const fotos = (oficial ? [i.img, ...tiradas] : [...tiradas, i.img]).filter(Boolean);
   const titulo = `${i.n}${i.num ? " " + i.num : ""}${lingua ? " (" + lingua + ")" : ""} – ${brl(i.p)} | ${D.nome}`;
   const entrega = D.cidadeCurta ? ` Retirada em ${D.cidadeCurta} ou envio para todo o Brasil.` : " Envio para todo o Brasil.";
   const descricao = `${i.n}${i.num ? " " + i.num : ""}${i.g ? ", " + i.g : ""}${lingua ? ", em " + lingua.toLowerCase() : ""}${i.c ? ", estado " + i.c : ""}. ${disp ? brl(i.p) + " na " + D.nome + "." : "Esgotada no momento."}${entrega}`;
